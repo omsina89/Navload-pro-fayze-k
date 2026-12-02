@@ -366,6 +366,34 @@
         width: 100%;
         color: #0f172a;
       }
+    }
+    /* REPORT STYLES (used by the PDF generator) */
+    #pdfStage {
+      position: fixed; left: -10000px; top: 0; width: 733px;
+      background: #ffffff; color: #0f172a; font-size: 9.5px; line-height: 1.35;
+      padding: 0; margin: 0;
+    }
+    #pdfStage * { box-sizing: border-box; }
+    .pdf-overlay {
+      position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center;
+      background: rgba(2,8,20,0.82); padding: 20px;
+    }
+    .pdf-box {
+      width: 100%; max-width: 360px; background: #0f1d33; border: 1px solid #27466e; border-radius: 16px;
+      padding: 20px; color: #e2e8f0; text-align: center;
+    }
+    .pdf-box h3 { margin: 0 0 6px; font-size: 16px; color: #7dd3fc; }
+    .pdf-box p { margin: 0 0 14px; font-size: 12px; color: #94a3b8; word-break: break-all; }
+    .pdf-box button {
+      display: block; width: 100%; margin-top: 8px; padding: 13px; border-radius: 12px; border: 1px solid #27466e;
+      background: #16314f; color: #e2e8f0; font-size: 15px; font-weight: 700;
+    }
+    .pdf-box button.primary { background: #1d6fb8; border-color: #3b9be8; color: #fff; }
+    .pdf-spin {
+      width: 34px; height: 34px; margin: 4px auto 12px; border: 4px solid #27466e; border-top-color: #7dd3fc;
+      border-radius: 50%; animation: pdfspin 0.9s linear infinite;
+    }
+    @keyframes pdfspin { to { transform: rotate(360deg); } }
       .p-hdr {
         border-bottom: 2px solid #0f2942;
         padding-bottom: 5px;
@@ -440,7 +468,6 @@
         border-top: 1px solid #475569;
         padding-top: 4px;
       }
-    }
   </style>
 </head>
 <body>
@@ -768,7 +795,7 @@
       <div class="card">
         <div class="card-title"><span>Direct PDF Export (Full Report with Curves & Tables)</span></div>
         <div class="note-box" style="margin-bottom:10px">
-          Tap any button below to generate a complete A4 report including <b>Draft Survey (Initial/Intermediate/Final)</b>, <b>Tank Breakdowns</b>, <b>GZ / Grain Heeling Curve</b>, and <b>SF / BM Strength Curves & Frame Limits</b>. On iPhone, pinch out on the print preview or tap Share → <b>Save to Files</b>.
+          Tap any button below to generate a complete A4 report including <b>Draft Survey (Initial/Intermediate/Final)</b>, <b>Tank Breakdowns</b>, <b>GZ / Grain Heeling Curve</b>, and <b>SF / BM Strength Curves & Frame Limits</b>. When the PDF is ready, tap <b>Share / Save to Files</b>. Works from Safari and from the Home Screen shortcut.
         </div>
         <div class="btn-row">
           <button class="btn pdf-btn" onclick="exportDirectPDF('full')">Full Voyage + Curves PDF</button>
@@ -2175,7 +2202,7 @@
           </div>
         </div>`;
 
-      document.getElementById("printSheet").innerHTML = `
+      const sheetHtml = `
         <div class="p-hdr">
           <div>
             <div class="p-title">NAVLOAD PRO — M/V FAYZE-K</div>
@@ -2190,7 +2217,120 @@
           <div>Surveyor / Representative</div>
         </div>`;
 
-      window.print();
+      generatePdfFromHtml(sheetHtml, scope);
+    }
+
+    /* ===== REAL PDF GENERATION (works in Safari AND from Home Screen shortcut) ===== */
+    const PDF_LIB_URLS = [
+      "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",
+      "https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"
+    ];
+    let pdfLibPromise = null;
+    let pdfBusy = false;
+
+    function loadPdfLib() {
+      if (window.html2pdf) return Promise.resolve();
+      if (pdfLibPromise) return pdfLibPromise;
+      pdfLibPromise = new Promise((resolve, reject) => {
+        let i = 0;
+        const tryNext = () => {
+          if (i >= PDF_LIB_URLS.length) { pdfLibPromise = null; reject(new Error("PDF library could not be loaded")); return; }
+          const sc = document.createElement("script");
+          sc.src = PDF_LIB_URLS[i++];
+          sc.onload = () => (window.html2pdf ? resolve() : tryNext());
+          sc.onerror = () => { sc.remove(); tryNext(); };
+          document.head.appendChild(sc);
+        };
+        tryNext();
+      });
+      return pdfLibPromise;
+    }
+
+    function closePdfOverlay() {
+      const o = document.getElementById("pdfOverlay");
+      if (o) o.remove();
+    }
+
+    function showPdfOverlay(html) {
+      closePdfOverlay();
+      const o = document.createElement("div");
+      o.id = "pdfOverlay";
+      o.className = "pdf-overlay";
+      o.innerHTML = `<div class="pdf-box">${html}</div>`;
+      document.body.appendChild(o);
+      return o;
+    }
+
+    function pdfFileName(scope) {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+      const names = { full: "Full-Report", survey: "Draft-Survey", curves: "Curves-Strength" };
+      return `NavLoad_FAYZE-K_${names[scope] || "Report"}_${stamp}.pdf`;
+    }
+
+    async function generatePdfFromHtml(sheetHtml, scope) {
+      if (pdfBusy) return;
+      pdfBusy = true;
+      showPdfOverlay(`<div class="pdf-spin"></div><h3>Generating PDF…</h3><p style="margin:0">Please wait a few seconds</p>`);
+      let stage = null;
+      try {
+        await loadPdfLib();
+        stage = document.createElement("div");
+        stage.id = "pdfStage";
+        stage.innerHTML = sheetHtml;
+        document.body.appendChild(stage);
+        await new Promise((r) => setTimeout(r, 60)); // let layout settle
+
+        const fileName = pdfFileName(scope);
+        const makeOpt = (scale) => ({
+          margin: [8, 8, 8, 8],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.95 },
+          html2canvas: { scale, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0, windowWidth: 733 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: [".p-sec", ".p-sign", "tr"] }
+        });
+        let blob;
+        try {
+          blob = await window.html2pdf().set(makeOpt(2)).from(stage).outputPdf("blob");
+        } catch (e1) {
+          blob = await window.html2pdf().set(makeOpt(1.2)).from(stage).outputPdf("blob"); // low-memory retry
+        }
+        stage.remove(); stage = null;
+        showPdfReady(blob, fileName);
+      } catch (err) {
+        if (stage) stage.remove();
+        const msg = navigator.onLine
+          ? "Could not generate the PDF. Please try again."
+          : "The PDF engine is not cached yet. Connect to the internet once, open this page, wait a few seconds, then try again.";
+        showPdfOverlay(`<h3 style="color:#f87171">PDF failed</h3><p style="word-break:normal">${msg}</p><button onclick="closePdfOverlay()">Close</button>`);
+      } finally {
+        pdfBusy = false;
+      }
+    }
+
+    function showPdfReady(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const file = new File([blob], fileName, { type: "application/pdf" });
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      showPdfOverlay(`<h3>✅ PDF ready</h3><p>${fileName}</p>
+        ${canShare ? `<button class="primary" id="pdfShareBtn">Share / Save to Files</button>` : ""}
+        <button class="${canShare ? "" : "primary"}" id="pdfOpenBtn">Open PDF</button>
+        <button id="pdfDlBtn">Download</button>
+        <button id="pdfCloseBtn" style="background:transparent;border-color:transparent;color:#94a3b8">Close</button>`);
+      const share = document.getElementById("pdfShareBtn");
+      if (share) share.onclick = async () => {
+        try { await navigator.share({ files: [file], title: fileName }); }
+        catch (e) { /* user cancelled */ }
+      };
+      document.getElementById("pdfOpenBtn").onclick = () => { window.location.href = url; };
+      document.getElementById("pdfDlBtn").onclick = () => {
+        const a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      document.getElementById("pdfCloseBtn").onclick = () => { closePdfOverlay(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
     }
 
     function applyConstantToLoading() {
@@ -2279,6 +2419,7 @@
 
     updateNetBadge();
     initUI();
+    setTimeout(() => { if (navigator.onLine) loadPdfLib().catch(() => {}); }, 2500);
   </script>
 </body>
 </html>

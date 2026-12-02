@@ -1,4 +1,5 @@
-const CACHE_NAME = 'navload-pro-fayzek-v3';
+const CACHE_NAME = 'navload-pro-fayzek-v4';
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +9,14 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+      // Best-effort: cache the PDF engine so PDF export works offline
+      try {
+        const resp = await fetch(PDF_LIB, { mode: 'no-cors' });
+        await cache.put(PDF_LIB, resp);
+      } catch (e) {}
+    })
   );
   self.skipWaiting();
 });
