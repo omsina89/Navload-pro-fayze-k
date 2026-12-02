@@ -1,4 +1,4 @@
-const CACHE_NAME = 'navload-pro-fayzek-v2';
+const CACHE_NAME = 'navload-pro-fayzek-v3';
 const ASSETS = [
   './',
   './index.html',

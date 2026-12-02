@@ -1,7 +1,7 @@
 {
   "name": "NavLoad Pro Mobile — M/V FAYZE-K",
   "short_name": "NavLoad Pro",
-  "description": "Offline Draft Survey (Initial / Intermediate / Final), Tank Totals, Stability & PDF Report for M/V FAYZE-K",
+  "description": "Full Offline Stability, Longitudinal Strength (SF/BM), GZ/Grain Curves, Draft Survey & PDF Report for M/V FAYZE-K",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b192c",
