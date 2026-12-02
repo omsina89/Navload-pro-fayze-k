@@ -478,7 +478,7 @@
         <div class="vessel-sub">LBP 109.95m · LBD 109.50m · XF -0.45m · Lightship 2,896.97t</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
-        <button class="btn pdf-btn" style="width:auto;padding:5px 9px;font-size:11px" onclick="exportDirectPDF('full')">Full PDF</button>
+        <button class="btn pdf-btn" id="hdrPdfBtn" style="width:auto;padding:5px 9px;font-size:11px" onclick="exportDirectPDF('auto')">Survey PDF</button>
         <div class="badge-offline" id="netBadge">Offline Ready</div>
       </div>
     </div>
@@ -636,7 +636,6 @@
           </div>
           <div class="btn-row">
             <button class="btn secondary" onclick="copyReportText()">Copy Text Summary</button>
-            <button class="btn secondary" onclick="exportDirectPDF('full')">Full Report + Curves PDF</button>
           </div>
         </div>
       </div>
@@ -722,6 +721,9 @@
           <div class="k-lbl">Tanks Totals (Loading Condition)</div>
           <div class="cat-pills" id="ld_cats"></div>
         </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn pdf-btn" onclick="exportDirectPDF('curves')">Export Loading Condition PDF</button>
+        </div>
       </div>
     </section>
 
@@ -786,6 +788,11 @@
             </thead>
             <tbody id="strengthFramesBody"></tbody>
           </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="btn-row">
+          <button class="btn pdf-btn" onclick="exportDirectPDF('curves')">Export Loading Condition PDF</button>
         </div>
       </div>
     </section>
@@ -2127,7 +2134,14 @@
         </tr>`).join("");
     }
 
+    function pdfScopeForPage(page) {
+      if (page === "loading" || page === "curves") return "curves";
+      if (page === "info") return "full";
+      return "survey"; // survey, tanks
+    }
+
     function exportDirectPDF(scope) {
+      if (scope === "auto") scope = pdfScopeForPage(activePage);
       const c = getAllCalculations();
       const nowStr = new Date().toLocaleString("en-GB", { hour12: false });
       const note = document.getElementById("voyage_note").value || "M/V FAYZE-K Voyage";
@@ -2217,7 +2231,9 @@
           <div>Surveyor / Representative</div>
         </div>`;
 
-      generatePdfFromHtml(sheetHtml, scope);
+      let finalHtml = sheetHtml;
+      if (scope === "curves") finalHtml = finalHtml.replace("2. Stability, Grain Criteria", "Loading Condition: Stability, Grain Criteria");
+      generatePdfFromHtml(finalHtml, scope);
     }
 
     /* ===== REAL PDF GENERATION (works in Safari AND from Home Screen shortcut) ===== */
@@ -2265,7 +2281,7 @@
       const d = new Date();
       const p = (n) => String(n).padStart(2, "0");
       const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-      const names = { full: "Full-Report", survey: "Draft-Survey", curves: "Curves-Strength" };
+      const names = { full: "Full-Report", survey: "Draft-Survey", curves: "Loading-Condition" };
       return `NavLoad_FAYZE-K_${names[scope] || "Report"}_${stamp}.pdf`;
     }
 
@@ -2386,6 +2402,8 @@
       document.getElementById("page-" + pageId).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      const hb = document.getElementById("hdrPdfBtn");
+      if (hb) { const sc = pdfScopeForPage(pageId); hb.textContent = sc === "curves" ? "Loading PDF" : (sc === "full" ? "Full PDF" : "Survey PDF"); }
       if (pageId === "tanks") renderTanksList();
       if (pageId === "loading") renderHolds();
       recalcAll();
