@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NavLoad Pro" />
+  <meta name="theme-color" content="#0b192c" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>NavLoad Pro — M/V FAYZE-K</title>
+  <style>
+    :root {
+      --bg: #081220;
+      --card: #102138;
+      --card-alt: #162c4a;
+      --border: #24426b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 25, 44, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+    .hdr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .vessel-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+    .vessel-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge-offline {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
+    }
+    .container {
+      padding: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #091526;
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 3px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      background: #091526;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .draft-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 1fr 78px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .draft-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .draft-corr {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--accent);
+      background: #091526;
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .kpi .k-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .kpi .k-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .kpi .k-sub {
+      font-size: 10px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .kpi.highlight {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, #132c4d, #0f243f);
+    }
+    .kpi.pass .k-val { color: #4ade80; }
+    .kpi.warn .k-val { color: #fbbf24; }
+    .kpi.fail .k-val { color: #f87171; }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill {
+      background: #091526;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill span { color: var(--accent); font-weight: 700; }
+    .tank-item {
+      background: #0b182b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .tank-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .tank-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .tank-meta {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn.secondary {
+      background: #1e3a5f;
+      border: 1px solid var(--border);
+    }
+    .btn.pdf-btn {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 25, 44, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+    }
+    .nav-ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .note-box {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .stage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+    .stage-table th, .stage-table td {
+      border: 1px solid var(--border);
+      padding: 6px 5px;
+      text-align: right;
+    }
+    .stage-table th:first-child, .stage-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stage-table th {
+      background: #091526;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* DIRECT PRINT / iOS SAVE AS PDF SHEET */
+    #printSheet {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        font-size: 10.5px;
+      }
+      header, .container, nav.bottom-nav {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        color: #0f172a;
+      }
+      .p-hdr {
+        border-bottom: 2px solid #0f2942;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .p-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f2942;
+      }
+      .p-sub {
+        font-size: 10px;
+        color: #334155;
+      }
+      .p-sec {
+        margin-bottom: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 8px;
+      }
+      .p-sec-h {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #0f2942;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+      .p-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .p-tbl th, .p-tbl td {
+        border: 1px solid #cbd5e1;
+        padding: 4px 6px;
+        text-align: right;
+      }
+      .p-tbl th {
+        background: #f1f5f9;
+        color: #0f2942;
+        font-weight: 700;
+      }
+      .p-tbl td:first-child, .p-tbl th:first-child {
+        text-align: left;
+      }
+      .p-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .p-sign {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-top: 18px;
+        text-align: center;
+        font-size: 10px;
+      }
+      .p-sign div {
+        border-top: 1px solid #475569;
+        padding-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-top">
+      <div>
+        <div class="vessel-title">NavLoad Pro — M/V FAYZE-K</div>
+        <div class="vessel-sub">LBP 109.95m · LBD 109.50m · XF -0.45m · Lightship 2,896.97t</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="btn pdf-btn" style="width:auto;padding:5px 9px;font-size:11px" onclick="exportDirectPDF('full')">PDF Report</button>
+        <div class="badge-offline" id="netBadge">Offline Ready</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- PAGE 1: DRAFT SURVEY -->
+    <section id="page-survey" class="page active">
+      <div class="seg-tabs">
+        <button class="seg-btn active" onclick="setSurveyLeg('init', this)">1. Initial</button>
+        <button class="seg-btn" onclick="setSurveyLeg('inter', this)">2. Intermed.</button>
+        <button class="seg-btn" onclick="setSurveyLeg('final', this)">3. Final</button>
+        <button class="seg-btn" onclick="setSurveyLeg('summary', this)">4. Summary</button>
+      </div>
+
+      <div id="survey-leg-form">
+        <div class="card">
+          <div class="card-title">
+            <span id="legTitle">1. Initial Survey — Draft Marks & Water SG</span>
+            <label style="margin:0;display:flex;align-items:center;gap:4px;font-size:11px;color:var(--accent);cursor:pointer" id="interEnableWrap">
+              <input type="checkbox" id="inter_enabled" style="width:auto;margin:0" onchange="onInterToggle()" />
+              <span>Active</span>
+            </label>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px">
+            <div>
+              <label>Survey Water SG (t/m³)</label>
+              <input type="number" step="0.001" id="sv_sg" oninput="onSurveyInput()" />
+            </div>
+            <div>
+              <label>Adj. Dedicated Wt (+/- t)</label>
+              <input type="number" step="0.1" id="sv_adj" oninput="onSurveyInput()" />
+            </div>
+          </div>
+
+          <div class="draft-row" style="margin-bottom:4px">
+            <div></div>
+            <label style="margin:0">Port (m)</label>
+            <label style="margin:0">Stbd (m)</label>
+            <label style="margin:0;text-align:right">Perp (m)</label>
+          </div>
+          <div class="draft-row">
+            <div class="draft-lbl">Forward</div>
+            <input type="number" step="0.01" id="sv_fp" oninput="onSurveyInput()" />
+            <input type="number" step="0.01" id="sv_fs" oninput="onSurveyInput()" />
+            <div class="draft-corr" id="out_df">-</div>
+          </div>
+          <div class="draft-row">
+            <div class="draft-lbl">Midships</div>
+            <input type="number" step="0.01" id="sv_mp" oninput="onSurveyInput()" />
+            <input type="number" step="0.01" id="sv_ms" oninput="onSurveyInput()" />
+            <div class="draft-corr" id="out_dm">-</div>
+          </div>
+          <div class="draft-row" style="margin-bottom:0">
+            <div class="draft-lbl">Aft</div>
+            <input type="number" step="0.01" id="sv_ap" oninput="onSurveyInput()" />
+            <input type="number" step="0.01" id="sv_as" oninput="onSurveyInput()" />
+            <div class="draft-corr" id="out_da">-</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Hydrostatic & Trim Results (Actual Table)</span></div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-lbl">Mean of Means Draft</div>
+              <div class="k-val" id="out_mmm">-</div>
+              <div class="k-sub" id="out_hogsag">Hog/Sag: -</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">True Trim (Aft - Fwd)</div>
+              <div class="k-val" id="out_trim">-</div>
+              <div class="k-sub" id="out_lcf_tpc">LCF / TPC: -</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Hydrostatic Disp (@1.025)</div>
+              <div class="k-val" id="out_disp_hydro">-</div>
+              <div class="k-sub" id="out_mtc">MTC: -</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">1st / 2nd Trim Corr</div>
+              <div class="k-val" id="out_tc12">-</div>
+              <div class="k-sub">LBP 109.95m (AP ref)</div>
+            </div>
+            <div class="kpi highlight">
+              <div class="k-lbl">Observed Disp (@SG)</div>
+              <div class="k-val" id="out_disp_obs">-</div>
+              <div class="k-sub" id="out_dwt_obs">Obs DWT: -</div>
+            </div>
+            <div class="kpi" id="kpi_prop">
+              <div class="k-lbl">Propeller Immersion</div>
+              <div class="k-val" id="out_prop">-</div>
+              <div class="k-sub">Req ≥ 105% (Y1=0.20m)</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
+            <div class="k-lbl">Dedicated Weights & Tanks Breakdown (<span id="out_ded_total">-</span>)</div>
+            <div class="cat-pills" id="out_survey_cats"></div>
+          </div>
+
+          <div class="kpi highlight" style="margin-top:10px">
+            <div class="k-lbl" id="out_leg_result_lbl">Determined Ship Constant (Init)</div>
+            <div class="k-val" id="out_leg_result_val">-</div>
+            <div class="k-sub" id="out_leg_result_sub">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="survey-summary-box" style="display:none">
+        <div class="card">
+          <div class="card-title"><span>Draft Survey Multi-Stage Summary</span></div>
+          <div class="grid-2" style="margin-bottom:10px">
+            <div>
+              <label>Manifest / B/L Cargo (t)</label>
+              <input type="number" step="1" id="manifest_wt" value="7700" oninput="recalcAll()" />
+            </div>
+            <div>
+              <label>Voyage / Port Note</label>
+              <input type="text" id="voyage_note" value="Eregli -> EU" oninput="saveState()" />
+            </div>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="stage-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>MMM (m)</th>
+                  <th>Trim (m)</th>
+                  <th>Obs Disp (t)</th>
+                  <th>Ded Wt (t)</th>
+                  <th>Net Result</th>
+                </tr>
+              </thead>
+              <tbody id="summaryStagesBody"></tbody>
+            </table>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:10px">
+            <div class="kpi">
+              <div class="k-lbl">Determined Constant</div>
+              <div class="k-val" id="sum_const">-</div>
+              <div class="k-sub" id="sum_inter_info">Intermediate: Inactive</div>
+            </div>
+            <div class="kpi highlight">
+              <div class="k-lbl">Final Cargo on Board</div>
+              <div class="k-val" id="sum_cargo">-</div>
+              <div class="k-sub" id="sum_diff">vs Manifest: -</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn pdf-btn" onclick="exportDirectPDF('survey')">Export Survey PDF</button>
+            <button class="btn" onclick="applyConstantToLoading()">Use Constant in Loading</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn secondary" onclick="copyReportText()">Copy Text Summary</button>
+            <button class="btn secondary" onclick="exportDirectPDF('full')">Full Voyage PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: TANKS (SWB & CONSUMABLES) -->
+    <section id="page-tanks" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>Tanks Manager (<span id="tanksContextLabel">Active Loading</span>)</span>
+          <select id="tanksLegSelect" style="width:auto;padding:5px 8px;font-size:12px" onchange="renderTanksList()">
+            <option value="loading">Loading Condition</option>
+            <option value="init">1. Initial Survey Tanks</option>
+            <option value="inter">2. Intermediate Survey Tanks</option>
+            <option value="final">3. Final Survey Tanks</option>
+          </select>
+        </div>
+        <div class="cat-pills" id="tanksPageCats" style="margin-top:0;margin-bottom:10px"></div>
+        <div class="seg-tabs" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+          <button class="seg-btn active" id="btnCatSwb" onclick="setTankGroup('swb')">Ballast SWB (15)</button>
+          <button class="seg-btn" id="btnCatCons" onclick="setTankGroup('cons')">HFO / DO / LO / FW / OTH (31)</button>
+        </div>
+      </div>
+      <div id="tanksListContainer"></div>
+    </section>
+
+    <!-- PAGE 3: LOADING & GRAIN / GENERAL CARGO -->
+    <section id="page-loading" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>Cargo Loading & Stability</span>
+          <button class="btn pdf-btn" style="width:auto;padding:5px 10px;font-size:11px" onclick="exportDirectPDF('loading')">Export Stability PDF</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Loading Mode</label>
+            <select id="cargo_mode" onchange="onLoadingInput()">
+              <option value="Grain Loading">Grain Loading</option>
+              <option value="General Cargo">General Cargo</option>
+            </select>
+          </div>
+          <div>
+            <label>Water SG</label>
+            <input type="number" step="0.001" id="load_sg" value="1.025" oninput="onLoadingInput()" />
+          </div>
+          <div>
+            <label>Constant (t)</label>
+            <input type="number" step="0.1" id="load_const" value="66.0" oninput="onLoadingInput()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="holdsContainer"></div>
+
+      <div class="card">
+        <div class="card-title"><span>Stability & Hydrostatic Equilibrium</span></div>
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="k-lbl">Displacement</div>
+            <div class="k-val" id="ld_disp">-</div>
+            <div class="k-sub" id="ld_dwt">DWT: -</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Draft Fwd / Aft</div>
+            <div class="k-val" id="ld_drafts">-</div>
+            <div class="k-sub" id="ld_trim">Mean / Trim: -</div>
+          </div>
+          <div class="kpi" id="kpi_gm">
+            <div class="k-lbl">GM Fluid (Corrected)</div>
+            <div class="k-val" id="ld_gm">-</div>
+            <div class="k-sub" id="ld_kg_kmt">KG / KMT / FSC: -</div>
+          </div>
+          <div class="kpi" id="kpi_grain">
+            <div class="k-lbl">Grain Heel / Shift Mom</div>
+            <div class="k-val" id="ld_grain">-</div>
+            <div class="k-sub" id="ld_grain_allow">Allowable: -</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
+          <div class="k-lbl">Tanks Totals (Loading Condition)</div>
+          <div class="cat-pills" id="ld_cats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: INSTALL & BACKUP -->
+    <section id="page-info" class="page">
+      <div class="card">
+        <div class="card-title"><span>Install on iPhone & Direct PDF Export</span></div>
+        <div class="note-box">
+          <b>1. Install Offline App:</b> Open in <b>Safari</b> → tap <b>Share</b> → <b>Add to Home Screen</b>. Works 100% offline at sea.<br/>
+          <b>2. Direct PDF Export on iPhone:</b> Tap any <b>Export PDF</b> button → iOS Print Preview opens → pinch out on the preview page (or tap the Share icon at top right) → <b>Save to Files</b> or send directly via WhatsApp / Email as a clean A4 PDF report.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Vessel Constants & Backup</span></div>
+        <div class="note-box" style="margin-bottom:10px">
+          • <b>LBP:</b> 109.950 m &nbsp;|&nbsp; <b>LBD:</b> 109.500 m &nbsp;|&nbsp; <b>XF:</b> -0.450 m<br/>
+          • <b>Lightship:</b> 2,896.97 t (LCG 46.120 m, VCG 8.290 m)<br/>
+          • <b>Propeller:</b> Y1 = 0.200 m, Ø = 3.900 m, Req ≥ 105%<br/>
+          • <b>Draft Survey Stages:</b> 1. Initial (Constant) → 2. Intermediate (Cargo to Date) → 3. Final (Total Cargo)<br/>
+          • <b>Grain Strapped / Bagged:</b> Shift.Mom = 0.0 (Booklet match)
+        </div>
+        <div class="btn-row">
+          <button class="btn pdf-btn" onclick="exportDirectPDF('full')">Generate Full PDF</button>
+          <button class="btn secondary" onclick="exportBackupJSON()">Export Backup JSON</button>
+        </div>
+        <div style="margin-top:8px">
+          <button class="btn secondary" onclick="resetAllDefaults()">Reset Defaults</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRINTABLE A4 REPORT CONTAINER -->
+  <div id="printSheet"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage('survey', this)">
+      <span class="nav-ico">⚓</span>
+      <span>Draft Survey</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('tanks', this)">
+      <span class="nav-ico">🛢️</span>
+      <span>Tanks</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('loading', this)">
+      <span class="nav-ico">🚢</span>
+      <span>Loading</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('info', this)">
+      <span class="nav-ico">📄</span>
+      <span>PDF / Info</span>
+    </button>
+  </nav>
+
+  <script>
+    const VESSEL = {"vessel_name":"M/V FAYZE-K","ship_lbp_m":109.95,"ship_breadth_m":17.0,"ship_depth_m":9.3,"lightship_wt":2896.97,"lightship_lcg":46.12,"lightship_vcg":8.29,"prop_y1_m":0.2,"prop_diam_m":3.9,"prop_req_imm_pct":105.0,"dm_xf_m":-0.45,"dm_xmid_m":0.0,"dm_xa_m":0.0,"dm_lbd_m":109.5,"base_vcg_m":1.35,"wing_base_vcg_m":7.95,"hydrostatic_table":[{"draft":2.0,"displt":2770.47,"lcb":56.821,"vcb":1.034,"lcf":56.59,"kmt":11.8,"tpc":14.74,"mtc":87.62},{"draft":2.1,"displt":2918.93,"lcb":56.811,"vcb":1.086,"lcf":56.59,"kmt":11.429,"tpc":14.78,"mtc":88.22},{"draft":2.2,"displt":3067.39,"lcb":56.801,"vcb":1.137,"lcf":56.591,"kmt":11.057,"tpc":14.82,"mtc":88.82},{"draft":2.3,"displt":3215.86,"lcb":56.792,"vcb":1.189,"lcf":56.591,"kmt":10.686,"tpc":14.85,"mtc":89.41},{"draft":2.4,"displt":3364.32,"lcb":56.782,"vcb":1.24,"lcf":56.592,"kmt":10.314,"tpc":14.89,"mtc":90.01},{"draft":2.5,"displt":3512.78,"lcb":56.772,"vcb":1.292,"lcf":56.592,"kmt":9.943,"tpc":14.93,"mtc":90.61},{"draft":2.6,"displt":3662.99,"lcb":56.766,"vcb":1.344,"lcf":56.593,"kmt":9.713,"tpc":14.96,"mtc":91.11},{"draft":2.7,"displt":3813.2,"lcb":56.76,"vcb":1.395,"lcf":56.594,"kmt":9.483,"tpc":14.99,"mtc":91.6},{"draft":2.8,"displt":3963.42,"lcb":56.753,"vcb":1.447,"lcf":56.596,"kmt":9.254,"tpc":15.03,"mtc":92.1},{"draft":2.9,"displt":4113.63,"lcb":56.747,"vcb":1.498,"lcf":56.597,"kmt":9.024,"tpc":15.06,"mtc":92.59},{"draft":3.0,"displt":4263.84,"lcb":56.741,"vcb":1.55,"lcf":56.598,"kmt":8.794,"tpc":15.09,"mtc":93.09},{"draft":3.1,"displt":4415.58,"lcb":56.736,"vcb":1.601,"lcf":56.587,"kmt":8.645,"tpc":15.12,"mtc":93.55},{"draft":3.2,"displt":4567.31,"lcb":56.731,"vcb":1.653,"lcf":56.575,"kmt":8.496,"tpc":15.15,"mtc":94.01},{"draft":3.3,"displt":4719.05,"lcb":56.726,"vcb":1.704,"lcf":56.564,"kmt":8.346,"tpc":15.18,"mtc":94.48},{"draft":3.4,"displt":4870.78,"lcb":56.721,"vcb":1.756,"lcf":56.552,"kmt":8.197,"tpc":15.21,"mtc":94.94},{"draft":3.5,"displt":5022.52,"lcb":56.716,"vcb":1.807,"lcf":56.541,"kmt":8.048,"tpc":15.24,"mtc":95.4},{"draft":3.6,"displt":5175.69,"lcb":56.71,"vcb":1.859,"lcf":56.512,"kmt":7.95,"tpc":15.27,"mtc":95.86},{"draft":3.7,"displt":5328.85,"lcb":56.703,"vcb":1.91,"lcf":56.482,"kmt":7.852,"tpc":15.3,"mtc":96.32},{"draft":3.8,"displt":5482.02,"lcb":56.697,"vcb":1.962,"lcf":56.453,"kmt":7.754,"tpc":15.32,"mtc":96.79},{"draft":3.9,"displt":5635.18,"lcb":56.69,"vcb":2.013,"lcf":56.423,"kmt":7.656,"tpc":15.35,"mtc":97.25},{"draft":4.0,"displt":5788.35,"lcb":56.684,"vcb":2.065,"lcf":56.394,"kmt":7.558,"tpc":15.38,"mtc":97.71},{"draft":4.1,"displt":5943.06,"lcb":56.674,"vcb":2.117,"lcf":56.339,"kmt":7.495,"tpc":15.41,"mtc":98.24},{"draft":4.2,"displt":6097.76,"lcb":56.664,"vcb":2.168,"lcf":56.285,"kmt":7.432,"tpc":15.44,"mtc":98.77},{"draft":4.3,"displt":6252.47,"lcb":56.655,"vcb":2.22,"lcf":56.23,"kmt":7.37,"tpc":15.48,"mtc":99.31},{"draft":4.4,"displt":6407.17,"lcb":56.645,"vcb":2.271,"lcf":56.176,"kmt":7.307,"tpc":15.51,"mtc":99.84},{"draft":4.5,"displt":6561.88,"lcb":56.635,"vcb":2.323,"lcf":56.121,"kmt":7.244,"tpc":15.54,"mtc":100.37},{"draft":4.6,"displt":6718.31,"lcb":56.62,"vcb":2.375,"lcf":56.042,"kmt":7.206,"tpc":15.58,"mtc":101.0},{"draft":4.7,"displt":6874.75,"lcb":56.605,"vcb":2.427,"lcf":55.964,"kmt":7.168,"tpc":15.62,"mtc":101.62},{"draft":4.8,"displt":7031.18,"lcb":56.59,"vcb":2.478,"lcf":55.885,"kmt":7.129,"tpc":15.65,"mtc":102.25},{"draft":4.9,"displt":7187.62,"lcb":56.575,"vcb":2.53,"lcf":55.807,"kmt":7.091,"tpc":15.69,"mtc":102.87},{"draft":5.0,"displt":7344.05,"lcb":56.56,"vcb":2.582,"lcf":55.728,"kmt":7.053,"tpc":15.73,"mtc":103.5},{"draft":5.1,"displt":7502.56,"lcb":56.539,"vcb":2.634,"lcf":55.616,"kmt":7.033,"tpc":15.78,"mtc":104.36},{"draft":5.2,"displt":7661.07,"lcb":56.517,"vcb":2.686,"lcf":55.503,"kmt":7.013,"tpc":15.82,"mtc":105.22},{"draft":5.3,"displt":7819.59,"lcb":56.496,"vcb":2.738,"lcf":55.391,"kmt":6.993,"tpc":15.87,"mtc":106.09},{"draft":5.4,"displt":7978.1,"lcb":56.474,"vcb":2.79,"lcf":55.278,"kmt":6.973,"tpc":15.91,"mtc":106.95},{"draft":5.5,"displt":8136.61,"lcb":56.453,"vcb":2.842,"lcf":55.166,"kmt":6.953,"tpc":15.96,"mtc":107.81},{"draft":5.6,"displt":8297.84,"lcb":56.424,"vcb":2.895,"lcf":55.036,"kmt":6.947,"tpc":16.02,"mtc":109.05},{"draft":5.7,"displt":8459.07,"lcb":56.395,"vcb":2.947,"lcf":54.906,"kmt":6.941,"tpc":16.08,"mtc":110.28},{"draft":5.8,"displt":8620.31,"lcb":56.365,"vcb":3.0,"lcf":54.775,"kmt":6.934,"tpc":16.15,"mtc":111.52},{"draft":5.9,"displt":8781.54,"lcb":56.336,"vcb":3.052,"lcf":54.645,"kmt":6.928,"tpc":16.21,"mtc":112.75},{"draft":6.0,"displt":8942.77,"lcb":56.307,"vcb":3.105,"lcf":54.515,"kmt":6.922,"tpc":16.27,"mtc":113.99},{"draft":6.1,"displt":9107.17,"lcb":56.272,"vcb":3.158,"lcf":54.411,"kmt":6.926,"tpc":16.33,"mtc":115.32},{"draft":6.2,"displt":9271.58,"lcb":56.238,"vcb":3.211,"lcf":54.307,"kmt":6.93,"tpc":16.4,"mtc":116.65},{"draft":6.3,"displt":9435.98,"lcb":56.203,"vcb":3.264,"lcf":54.204,"kmt":6.934,"tpc":16.46,"mtc":117.99},{"draft":6.4,"displt":9600.39,"lcb":56.169,"vcb":3.317,"lcf":54.1,"kmt":6.938,"tpc":16.53,"mtc":119.32},{"draft":6.5,"displt":9764.79,"lcb":56.134,"vcb":3.37,"lcf":53.996,"kmt":6.942,"tpc":16.59,"mtc":120.65},{"draft":6.6,"displt":9932.34,"lcb":56.098,"vcb":3.423,"lcf":53.932,"kmt":6.954,"tpc":16.65,"mtc":121.96},{"draft":6.7,"displt":10099.9,"lcb":56.061,"vcb":3.477,"lcf":53.868,"kmt":6.967,"tpc":16.71,"mtc":123.26},{"draft":6.8,"displt":10267.45,"lcb":56.025,"vcb":3.53,"lcf":53.804,"kmt":6.979,"tpc":16.78,"mtc":124.57},{"draft":6.9,"displt":10435.01,"lcb":55.988,"vcb":3.584,"lcf":53.74,"kmt":6.992,"tpc":16.84,"mtc":125.87},{"draft":7.0,"displt":10602.56,"lcb":55.952,"vcb":3.637,"lcf":53.676,"kmt":7.004,"tpc":16.9,"mtc":127.18},{"draft":7.1,"displt":10773.24,"lcb":55.916,"vcb":3.691,"lcf":53.625,"kmt":7.023,"tpc":16.96,"mtc":128.5},{"draft":7.2,"displt":10943.92,"lcb":55.88,"vcb":3.745,"lcf":53.574,"kmt":7.042,"tpc":17.02,"mtc":129.82},{"draft":7.3,"displt":11114.6,"lcb":55.844,"vcb":3.799,"lcf":53.523,"kmt":7.061,"tpc":17.09,"mtc":131.13},{"draft":7.4,"displt":11285.28,"lcb":55.808,"vcb":3.853,"lcf":53.472,"kmt":7.08,"tpc":17.15,"mtc":132.45},{"draft":7.5,"displt":11455.96,"lcb":55.772,"vcb":3.907,"lcf":53.421,"kmt":7.099,"tpc":17.21,"mtc":133.77},{"draft":7.6,"displt":11629.76,"lcb":55.738,"vcb":3.961,"lcf":53.393,"kmt":7.123,"tpc":17.27,"mtc":135.11},{"draft":7.7,"displt":11803.56,"lcb":55.704,"vcb":4.015,"lcf":53.365,"kmt":7.148,"tpc":17.34,"mtc":136.45},{"draft":7.8,"displt":11977.37,"lcb":55.669,"vcb":4.07,"lcf":53.338,"kmt":7.172,"tpc":17.4,"mtc":137.79},{"draft":7.9,"displt":12151.17,"lcb":55.635,"vcb":4.124,"lcf":53.31,"kmt":7.197,"tpc":17.47,"mtc":139.13},{"draft":8.0,"displt":12324.97,"lcb":55.601,"vcb":4.178,"lcf":53.282,"kmt":7.221,"tpc":17.53,"mtc":140.47},{"draft":8.1,"displt":12501.88,"lcb":55.569,"vcb":4.233,"lcf":53.272,"kmt":7.25,"tpc":17.59,"mtc":141.83},{"draft":8.2,"displt":12678.79,"lcb":55.538,"vcb":4.287,"lcf":53.262,"kmt":7.279,"tpc":17.65,"mtc":143.19},{"draft":8.3,"displt":12855.71,"lcb":55.506,"vcb":4.342,"lcf":53.251,"kmt":7.307,"tpc":17.72,"mtc":144.56},{"draft":8.4,"displt":13032.62,"lcb":55.475,"vcb":4.396,"lcf":53.241,"kmt":7.336,"tpc":17.78,"mtc":145.92},{"draft":8.5,"displt":13209.53,"lcb":55.443,"vcb":4.451,"lcf":53.231,"kmt":7.365,"tpc":17.84,"mtc":147.28}],"cargo_rows":[{"name":"HOLD NO.1","frames":"117-155","vol":3290.92,"sg":0.699,"wt":2300.0,"lcg":87.169,"tcg":0.0,"vcg_100":5.91,"vcg_override":null},{"name":"HOLD NO.2","frames":"64-117","vol":4989.04,"sg":0.699,"wt":3400.0,"lcg":58.425,"tcg":0.0,"vcg_100":5.743,"vcg_override":null},{"name":"HOLD NO.3","frames":"30-64","vol":3201.05,"sg":0.699,"wt":2000.0,"lcg":30.295,"tcg":0.0,"vcg_100":5.861,"vcg_override":null}],"ballast_rows":[{"name":"SWB FP TK C","frames":"161-175","vol":182.59,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":107.2,"tcg":0.0,"vcg_base":0.0,"vcg_100":5.394,"it":291.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,107.2,0.0,0.0],[100.0,8.76,107.2,0.0,0.259],[200.0,24.2,107.2,0.0,0.715],[300.0,46.87,107.2,0.0,1.385],[350.0,60.0,107.2,0.0,1.772],[400.0,72.8,107.2,0.0,2.151],[500.0,92.34,107.2,0.0,2.728],[600.0,110.36,107.2,0.0,3.26],[700.0,118.7,107.2,0.0,3.507],[800.0,139.08,107.2,0.0,4.109],[900.0,163.059,107.2,0.0,4.817],[954.0,182.59,107.2,0.0,5.394]]},{"name":"SWB DB TK 1P","frames":"117-155","vol":212.555,"vol_in":53.14,"fill":25.0,"sg":1.025,"lcg":86.261,"tcg":-3.452,"vcg_base":0.0,"vcg_100":0.697,"it":848.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,86.261,0.0,0.0],[20.0,27.5,86.261,0.0,0.09],[40.0,57.6,86.261,0.0,0.189],[60.0,89.0,86.261,0.0,0.292],[80.0,121.0,86.261,0.0,0.397],[100.0,154.0,86.261,0.0,0.505],[120.0,187.0,86.261,0.0,0.613],[135.0,212.555,86.261,0.0,0.697]]},{"name":"SWB DB TK 1S","frames":"117-155","vol":212.555,"vol_in":53.14,"fill":25.0,"sg":1.025,"lcg":86.261,"tcg":3.452,"vcg_base":0.0,"vcg_100":0.697,"it":848.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,86.261,0.0,0.0],[20.0,27.5,86.261,0.0,0.09],[40.0,57.6,86.261,0.0,0.189],[60.0,89.0,86.261,0.0,0.292],[80.0,121.0,86.261,0.0,0.397],[100.0,154.0,86.261,0.0,0.505],[120.0,187.0,86.261,0.0,0.613],[135.0,212.555,86.261,0.0,0.697]]},{"name":"SWB DB TK 2P","frames":"94-117","vol":163.185,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":68.175,"tcg":-4.109,"vcg_base":0.0,"vcg_100":0.69,"it":753.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,68.175,0.0,0.0],[20.0,22.4,68.175,0.0,0.095],[40.0,45.5,68.175,0.0,0.192],[60.0,70.0,68.175,0.0,0.296],[80.0,93.463,68.175,0.0,0.395],[100.0,119.0,68.175,0.0,0.503],[120.0,144.3,68.175,0.0,0.61],[135.0,163.185,68.175,0.0,0.69]]},{"name":"SWB DB TK 2S","frames":"94-117","vol":163.185,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":68.175,"tcg":4.109,"vcg_base":0.0,"vcg_100":0.69,"it":753.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,68.175,0.0,0.0],[20.0,22.4,68.175,0.0,0.095],[40.0,45.5,68.175,0.0,0.192],[60.0,70.0,68.175,0.0,0.296],[80.0,93.463,68.175,0.0,0.395],[100.0,119.0,68.175,0.0,0.503],[120.0,144.3,68.175,0.0,0.61],[135.0,163.185,68.175,0.0,0.69]]},{"name":"SWB DB TK 3P","frames":"64-94","vol":164.785,"vol_in":82.39,"fill":50.0,"sg":1.025,"lcg":52.457,"tcg":-4.727,"vcg_base":0.0,"vcg_100":0.694,"it":702.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,52.457,0.0,0.0],[20.0,20.87,52.457,0.0,0.088],[40.0,45.5,52.457,0.0,0.192],[60.0,69.7,52.457,0.0,0.294],[80.0,94.5,52.457,0.0,0.398],[100.0,120.13,52.457,0.0,0.506],[120.0,145.2,52.457,0.0,0.612],[135.0,164.785,52.457,0.0,0.694]]},{"name":"SWB DB TK 3S","frames":"64-94","vol":164.785,"vol_in":82.39,"fill":50.0,"sg":1.025,"lcg":52.457,"tcg":4.727,"vcg_base":0.0,"vcg_100":0.694,"it":702.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,52.457,0.0,0.0],[20.0,20.87,52.457,0.0,0.088],[40.0,45.5,52.457,0.0,0.192],[60.0,69.7,52.457,0.0,0.294],[80.0,94.5,52.457,0.0,0.398],[100.0,120.13,52.457,0.0,0.506],[120.0,145.2,52.457,0.0,0.612],[135.0,164.785,52.457,0.0,0.694]]},{"name":"SWB DB TK 4P","frames":"30-64","vol":113.205,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":30.833,"tcg":-5.463,"vcg_base":0.0,"vcg_100":0.719,"it":197.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,30.833,-5.463,0.0],[20.0,13.2,30.833,-5.463,0.084],[40.0,28.2,30.833,-5.463,0.179],[60.0,44.7,30.833,-5.463,0.284],[80.0,62.0,30.833,-5.463,0.394],[100.0,80.5,30.833,-5.463,0.511],[120.0,99.3,30.833,-5.463,0.631],[135.0,113.205,30.833,-5.463,0.719]]},{"name":"SWB DB TK 4S","frames":"43-64","vol":70.575,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":34.639,"tcg":5.98,"vcg_base":0.0,"vcg_100":0.71,"it":93.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,34.639,5.98,0.0],[20.0,2.802,34.639,5.98,0.028],[40.0,10.915,34.639,5.98,0.11],[60.0,21.413,34.639,5.98,0.215],[80.0,32.981,34.639,5.98,0.332],[100.0,45.1,34.639,5.98,0.454],[120.0,57.59,34.639,5.98,0.579],[135.0,67.109,34.639,5.98,0.675],[150.0,70.575,34.639,5.98,0.71],[187.0,70.575,34.639,5.98,0.71]]},{"name":"SWB WING TK 1P","frames":"117-155","vol":49.79,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":87.541,"tcg":-7.459,"vcg_base":7.95,"vcg_100":8.775,"it":17.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,87.541,0.0,7.95],[20.0,3.67,87.541,0.0,8.011],[40.0,7.95,87.541,0.0,8.082],[60.0,13.6,87.541,0.0,8.175],[80.0,21.1,87.541,0.0,8.3],[100.0,30.2,87.541,0.0,8.45],[120.0,40.0,87.541,0.0,8.613],[140.0,49.79,87.541,0.0,8.775]]},{"name":"SWB WING TK 1S","frames":"117-155","vol":49.79,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":87.541,"tcg":7.459,"vcg_base":7.95,"vcg_100":8.775,"it":17.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,87.541,0.0,7.95],[20.0,3.67,87.541,0.0,8.011],[40.0,7.95,87.541,0.0,8.082],[60.0,13.6,87.541,0.0,8.175],[80.0,21.1,87.541,0.0,8.3],[100.0,30.2,87.541,0.0,8.45],[120.0,40.0,87.541,0.0,8.613],[140.0,49.79,87.541,0.0,8.775]]},{"name":"SWB WING TK 2P","frames":"64-117","vol":74.54,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":58.425,"tcg":-7.592,"vcg_base":7.95,"vcg_100":8.795,"it":27.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,58.425,0.0,7.95],[20.0,5.2,58.425,0.0,8.009],[40.0,11.243,58.425,0.0,8.077],[60.0,19.8,58.425,0.0,8.174],[80.0,31.1,58.425,0.0,8.303],[100.0,45.1,58.425,0.0,8.461],[120.0,59.8,58.425,0.0,8.628],[140.0,74.54,58.425,0.0,8.795]]},{"name":"SWB WING TK 2S","frames":"64-117","vol":74.54,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":58.425,"tcg":7.592,"vcg_base":7.95,"vcg_100":8.795,"it":27.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,58.425,0.0,7.95],[20.0,5.2,58.425,0.0,8.009],[40.0,11.243,58.425,0.0,8.077],[60.0,19.8,58.425,0.0,8.174],[80.0,31.1,58.425,0.0,8.303],[100.0,45.1,58.425,0.0,8.461],[120.0,59.8,58.425,0.0,8.628],[140.0,74.54,58.425,0.0,8.795]]},{"name":"SWB WING TK 3P","frames":"30-64","vol":47.705,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":30.317,"tcg":-7.576,"vcg_base":7.95,"vcg_100":8.801,"it":17.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,30.317,0.0,7.95],[20.0,3.3,30.317,0.0,8.009],[40.0,7.42,30.317,0.0,8.082],[60.0,12.9,30.317,0.0,8.18],[80.0,20.252,30.317,0.0,8.311],[100.0,29.12,30.317,0.0,8.469],[120.0,38.4,30.317,0.0,8.635],[140.0,47.705,30.317,0.0,8.801]]},{"name":"SWB WING TK 3S","frames":"30-64","vol":47.705,"vol_in":0.0,"fill":0.0,"sg":1.025,"lcg":30.317,"tcg":7.576,"vcg_base":7.95,"vcg_100":8.801,"it":17.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,30.317,0.0,7.95],[20.0,3.3,30.317,0.0,8.009],[40.0,7.42,30.317,0.0,8.082],[60.0,12.9,30.317,0.0,8.18],[80.0,20.252,30.317,0.0,8.311],[100.0,29.12,30.317,0.0,8.469],[120.0,38.4,30.317,0.0,8.635],[140.0,47.705,30.317,0.0,8.801]]}],"consumable_rows":[{"name":"[HFO] FO DB TK 4C","frames":"28-64","vol":211.03,"vol_in":126.618,"fill":60.0,"sg":0.95,"lcg":30.583,"tcg":0.0,"vcg_100":0.675,"vcg_fixed":true,"it":668.0,"sounding_cm":null,"sounding_table":[],"vcg":0.675,"vcg_base":0.675},{"name":"[HFO] FO SERV. TK S","frames":"25-30","vol":9.528,"vol_in":6.67,"fill":70.0,"sg":0.95,"lcg":17.475,"tcg":4.583,"vcg_100":8.199,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":8.199,"vcg_base":8.199},{"name":"[HFO] FO SERV. TK S (LS)","frames":"25-30","vol":5.39,"vol_in":2.695,"fill":50.0,"sg":0.95,"lcg":17.475,"tcg":5.544,"vcg_100":8.18,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":8.18,"vcg_base":8.18},{"name":"[HFO] FO SETT. TK S","frames":"25-30","vol":12.268,"vol_in":8.588,"fill":70.0,"sg":0.95,"lcg":17.523,"tcg":7.234,"vcg_100":8.208,"vcg_fixed":true,"it":1.0,"sounding_cm":null,"sounding_table":[],"vcg":8.208,"vcg_base":8.208},{"name":"[HFO] FO SETT. TK S (LS)","frames":"25-30","vol":4.56,"vol_in":2.28,"fill":50.0,"sg":0.95,"lcg":17.475,"tcg":6.145,"vcg_100":8.167,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":8.167,"vcg_base":8.167},{"name":"[HFO] FO STOR. TK P","frames":"25-30","vol":43.258,"vol_in":21.629,"fill":50.0,"sg":0.95,"lcg":17.559,"tcg":-5.412,"vcg_100":4.778,"vcg_fixed":true,"it":14.0,"sounding_cm":null,"sounding_table":[],"vcg":4.778,"vcg_base":4.778},{"name":"[HFO] FO STOR. TK S","frames":"25-30","vol":43.258,"vol_in":21.629,"fill":50.0,"sg":0.95,"lcg":17.559,"tcg":5.412,"vcg_100":4.778,"vcg_fixed":true,"it":14.0,"sounding_cm":null,"sounding_table":[],"vcg":4.778,"vcg_base":4.778},{"name":"[DO]  DO DB TK 3C","frames":"64-78","vol":95.11,"vol_in":61.822,"fill":65.0,"sg":0.85,"lcg":45.75,"tcg":0.0,"vcg_100":0.676,"vcg_fixed":true,"it":366.0,"sounding_cm":null,"sounding_table":[],"vcg":0.676,"vcg_base":0.676},{"name":"[DO]  DO SERV TK P","frames":"25-30","vol":14.918,"vol_in":10.443,"fill":70.0,"sg":0.85,"lcg":17.475,"tcg":-4.92,"vcg_100":8.192,"vcg_fixed":true,"it":1.0,"sounding_cm":null,"sounding_table":[],"vcg":8.192,"vcg_base":8.192},{"name":"[DO]  DO SETT TK P","frames":"25-30","vol":16.828,"vol_in":11.78,"fill":70.0,"sg":0.85,"lcg":17.511,"tcg":-6.968,"vcg_100":8.197,"vcg_fixed":true,"it":3.0,"sounding_cm":null,"sounding_table":[],"vcg":8.197,"vcg_base":8.197},{"name":"[DO]  FCAST DG DO TK S","frames":"156-159","vol":0.706,"vol_in":0.565,"fill":80.0,"sg":0.85,"lcg":102.0,"tcg":5.19,"vcg_100":11.25,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":11.25,"vcg_base":11.25},{"name":"[LO]  GENERATOR LO TK S","frames":"-6--5","vol":0.475,"vol_in":0.38,"fill":80.0,"sg":0.92,"lcg":-3.2,"tcg":0.8,"vcg_100":8.54,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":8.54,"vcg_base":8.54},{"name":"[LO]  ME CYL LO TK C","frames":"13-14","vol":0.64,"vol_in":0.512,"fill":80.0,"sg":0.92,"lcg":8.457,"tcg":0.0,"vcg_100":10.23,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":10.23,"vcg_base":10.23},{"name":"[LO]  ME TURBOCHA LO TK S","frames":"13-14","vol":0.64,"vol_in":0.512,"fill":80.0,"sg":0.92,"lcg":8.457,"tcg":0.752,"vcg_100":10.23,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":10.23,"vcg_base":10.23},{"name":"[LO]  ME LO TK S","frames":"11-15","vol":10.885,"vol_in":9.252,"fill":85.0,"sg":0.92,"lcg":8.101,"tcg":3.74,"vcg_100":6.086,"vcg_fixed":true,"it":5.0,"sounding_cm":null,"sounding_table":[],"vcg":6.086,"vcg_base":6.086},{"name":"[LO]  REDUC OIL RESERV TK S","frames":"-6--5","vol":0.238,"vol_in":0.19,"fill":80.0,"sg":0.92,"lcg":-3.2,"tcg":1.7,"vcg_100":8.54,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":8.54,"vcg_base":8.54},{"name":"[LO]  STERN TUBE RESV TK P","frames":"2-3","vol":0.527,"vol_in":0.422,"fill":80.0,"sg":0.92,"lcg":1.525,"tcg":-1.597,"vcg_100":7.74,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":7.74,"vcg_base":7.74},{"name":"[FW]  AFT PEAK FW TK C","frames":"3-10","vol":55.68,"vol_in":41.76,"fill":75.0,"sg":1.0,"lcg":4.351,"tcg":0.0,"vcg_100":5.728,"vcg_fixed":true,"it":198.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,4.351,0.0,5.728],[50.0,1.96,4.351,0.0,5.728],[100.0,4.971,4.351,0.0,5.728],[150.0,9.06,4.351,0.0,5.728],[200.0,15.78,4.351,0.0,5.728],[250.0,26.356,4.351,0.0,5.728],[300.0,40.77,4.351,0.0,5.728],[350.0,55.68,4.351,0.0,5.728]],"vcg":5.728,"vcg_base":5.728},{"name":"[FW]  AP BOILER FEED TK C","frames":"-5-3","vol":9.724,"vol_in":7.779,"fill":80.0,"sg":1.0,"lcg":0.146,"tcg":0.0,"vcg_100":6.106,"vcg_fixed":true,"it":23.0,"sounding_cm":null,"sounding_table":[],"vcg":6.106,"vcg_base":6.106},{"name":"[FW]  RUD. ROOM FW TK P","frames":"-6-3","vol":24.49,"vol_in":19.592,"fill":80.0,"sg":1.0,"lcg":-0.55,"tcg":-0.55,"vcg_100":8.609,"vcg_fixed":true,"it":14.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,-0.55,0.0,8.609],[50.0,2.865,-0.55,0.0,8.609],[100.0,6.66,-0.55,0.0,8.609],[150.0,12.232,-0.55,0.0,8.609],[200.0,19.7,-0.55,0.0,8.609],[230.0,24.49,-0.55,0.0,8.609]],"vcg":8.609,"vcg_base":8.609},{"name":"[FW]  RUD. ROOM FW TK S","frames":"-6-3","vol":24.49,"vol_in":19.592,"fill":80.0,"sg":1.0,"lcg":-0.55,"tcg":0.55,"vcg_100":8.609,"vcg_fixed":true,"it":14.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,-0.55,0.0,8.609],[50.0,2.865,-0.55,0.0,8.609],[100.0,6.66,-0.55,0.0,8.609],[150.0,12.232,-0.55,0.0,8.609],[200.0,19.7,-0.55,0.0,8.609],[230.0,24.49,-0.55,0.0,8.609]],"vcg":8.609,"vcg_base":8.609},{"name":"[FW]  TRIM TK C","frames":"155-161","vol":249.28,"vol_in":0.0,"fill":0.0,"sg":1.0,"lcg":102.274,"tcg":0.0,"vcg_100":5.406,"vcg_fixed":true,"it":779.0,"sounding_cm":null,"sounding_table":[[0.0,0.0,102.274,0.0,5.406],[100.0,15.51,102.274,0.0,5.406],[200.0,37.3,102.274,0.0,5.406],[300.0,61.2,102.274,0.0,5.406],[400.0,86.7,102.274,0.0,5.406],[500.0,110.6,102.274,0.0,5.406],[600.0,133.0,102.274,0.0,5.406],[700.0,159.5,102.274,0.0,5.406],[800.0,192.299,102.274,0.0,5.406],[900.0,228.912,102.274,0.0,5.406],[957.0,249.28,102.274,0.0,5.406]],"vcg":5.406,"vcg_base":5.406},{"name":"[OTH] DB DO OVERF. TK P","frames":"25-28","vol":16.463,"vol_in":1.646,"fill":10.0,"sg":1.0,"lcg":16.849,"tcg":-2.282,"vcg_100":1.069,"vcg_fixed":true,"it":23.0,"sounding_cm":null,"sounding_table":[],"vcg":1.069,"vcg_base":1.069},{"name":"[OTH] DB DRAIN TK P","frames":"20-24","vol":10.4,"vol_in":2.08,"fill":20.0,"sg":1.0,"lcg":13.988,"tcg":-2.521,"vcg_100":1.143,"vcg_fixed":true,"it":5.0,"sounding_cm":null,"sounding_table":[],"vcg":1.143,"vcg_base":1.143},{"name":"[OTH] DB FO OVERF. TK S","frames":"25-28","vol":16.463,"vol_in":1.646,"fill":10.0,"sg":1.0,"lcg":16.849,"tcg":2.282,"vcg_100":1.069,"vcg_fixed":true,"it":23.0,"sounding_cm":null,"sounding_table":[],"vcg":1.069,"vcg_base":1.069},{"name":"[OTH] DB HOLDING TK S","frames":"20-24","vol":10.4,"vol_in":2.08,"fill":20.0,"sg":1.0,"lcg":13.988,"tcg":2.521,"vcg_100":1.143,"vcg_fixed":true,"it":5.0,"sounding_cm":null,"sounding_table":[],"vcg":1.143,"vcg_base":1.143},{"name":"[OTH] DB SLUDGE TK S","frames":"16-20","vol":6.4,"vol_in":1.92,"fill":30.0,"sg":1.0,"lcg":11.446,"tcg":2.132,"vcg_100":1.229,"vcg_fixed":true,"it":1.0,"sounding_cm":null,"sounding_table":[],"vcg":1.229,"vcg_base":1.229},{"name":"[OTH] DB ME DIRTY LO TK P","frames":"16-20","vol":6.4,"vol_in":1.92,"fill":30.0,"sg":1.0,"lcg":11.446,"tcg":-2.132,"vcg_100":1.229,"vcg_fixed":true,"it":1.0,"sounding_cm":null,"sounding_table":[],"vcg":1.229,"vcg_base":1.229},{"name":"[OTH] LO SUMP TK C","frames":"16-24","vol":10.04,"vol_in":7.028,"fill":70.0,"sg":1.0,"lcg":12.6,"tcg":0.0,"vcg_100":0.75,"vcg_fixed":true,"it":1.0,"sounding_cm":null,"sounding_table":[],"vcg":0.75,"vcg_base":0.75},{"name":"[OTH] ME EXPANSION TK P","frames":"13-14","vol":1.51,"vol_in":1.133,"fill":75.0,"sg":1.0,"lcg":8.4,"tcg":-1.087,"vcg_100":10.23,"vcg_fixed":true,"it":0.0,"sounding_cm":null,"sounding_table":[],"vcg":10.23,"vcg_base":10.23},{"name":"[OTH] SEWAGE TK S","frames":"30-43","vol":42.63,"vol_in":10.658,"fill":25.0,"sg":1.0,"lcg":23.791,"tcg":4.505,"vcg_100":0.736,"vcg_fixed":true,"it":64.0,"sounding_cm":null,"sounding_table":[],"vcg":0.736,"vcg_base":0.736}],"grain_hold_calibrations":{"HOLD NO. 1":{"max_vol":3290.92,"trimmed_mom_m4":689.76,"partial_mult":1.12,"pts":[[0.1,34.03,86.5,1.4,7.12,242.38,271.47],[0.5,171.7,86.55,1.6,5.85,1004.27,1124.78],[1.0,346.48,86.6,1.85,5.02,1737.87,1946.41],[1.5,523.76,86.65,2.11,4.41,2310.43,2587.68],[2.0,703.18,86.7,2.36,3.91,2752.66,3082.98],[2.5,884.41,86.73,2.61,3.49,3085.56,3455.83],[3.0,1067.33,86.77,2.87,3.12,3325.29,3724.33],[3.5,1251.91,86.81,3.12,2.75,3437.62,3850.14],[3.7,1326.23,86.82,3.23,2.6,3448.45,3862.27],[4.0,1438.25,86.84,3.38,2.39,3435.1,3847.31],[4.5,1626.49,86.88,3.64,2.07,3365.48,3769.33],[5.0,1816.84,86.91,3.9,1.8,3263.74,3655.39],[5.5,2009.54,86.95,4.15,1.56,3142.01,3519.05],[6.0,2204.68,87.0,4.42,1.36,2988.37,3346.98],[6.5,2402.27,87.04,4.68,1.16,2795.91,3131.41],[7.0,2583.99,87.08,4.92,0.97,2512.01,2813.45],[7.5,2748.15,87.12,5.14,0.78,2142.11,2399.16],[8.0,2903.93,87.17,5.35,0.58,1679.18,1880.68],[8.5,3035.78,87.18,5.53,0.39,1190.06,1332.87],[9.0,3154.56,87.18,5.71,0.21,689.76,772.53],[9.4,3249.58,87.17,5.85,0.07,689.76,772.53],[9.5,3290.92,87.17,5.91,0.0,689.76,689.76]]},"HOLD NO. 2":{"max_vol":4989.04,"trimmed_mom_m4":957.94,"partial_mult":1.12,"pts":[[0.1,57.72,58.43,1.4,7.6,438.64,491.28],[0.5,288.67,58.42,1.6,6.49,1872.64,2097.35],[1.0,577.36,58.42,1.85,5.65,3264.16,3655.86],[1.5,866.06,58.42,2.1,5.01,4342.32,4863.4],[2.0,1154.75,58.42,2.35,4.47,5167.09,5787.14],[2.5,1443.45,58.42,2.6,4.0,5772.88,6465.62],[3.0,1732.14,58.42,2.85,3.56,6160.38,6899.62],[3.5,2020.84,58.42,3.1,3.1,6264.66,7016.42],[4.0,2309.54,58.42,3.35,2.65,6118.74,6852.99],[4.5,2598.23,58.42,3.6,2.25,5843.13,6544.3],[5.0,2886.93,58.42,3.85,1.92,5532.11,6195.96],[5.5,3175.62,58.42,4.1,1.64,5193.89,5817.16],[6.0,3464.32,58.42,4.35,1.39,4817.61,5395.72],[6.5,3753.02,58.42,4.6,1.17,4376.68,4901.88],[7.0,4018.92,58.42,4.83,0.95,3807.3,4264.18],[7.5,4253.24,58.42,5.04,0.74,3152.83,3531.17],[8.0,4469.23,58.42,5.23,0.54,2406.87,2695.7],[8.5,4648.14,58.42,5.4,0.36,1670.1,1870.51],[9.0,4806.85,58.42,5.56,0.19,957.94,1072.89],[9.4,4933.81,58.42,5.69,0.06,957.94,1072.89],[9.5,4989.04,58.42,5.74,0.0,957.94,957.94]]},"HOLD NO. 3":{"max_vol":3201.05,"trimmed_mom_m4":689.76,"partial_mult":1.12,"pts":[[0.1,34.35,30.75,1.4,7.32,251.55,281.73],[0.5,173.1,30.71,1.6,6.2,1073.9,1202.77],[1.0,348.81,30.66,1.85,5.42,1890.81,2117.71],[1.5,526.32,30.62,2.1,4.82,2537.85,2842.39],[2.0,705.21,30.59,2.36,4.31,3042.31,3407.39],[2.5,885.26,30.56,2.61,3.86,3420.09,3830.5],[3.0,1066.35,30.53,2.86,3.45,3673.6,4114.43],[3.5,1248.4,30.51,3.12,3.01,3763.28,4214.87],[3.6,1284.91,30.5,3.17,2.93,3764.14,4215.84],[4.0,1431.32,30.48,3.37,2.6,3718.26,4164.45],[4.5,1615.03,30.46,3.62,2.22,3591.7,4022.71],[5.0,1799.37,30.44,3.88,1.91,3429.66,3841.22],[5.5,1984.22,30.42,4.13,1.64,3253.01,3643.37],[6.0,2169.5,30.41,4.38,1.41,3057.91,3424.86],[6.5,2355.17,30.39,4.64,1.2,2830.63,3170.31],[7.0,2527.15,30.38,4.87,1.0,2516.19,2818.13],[7.5,2678.89,30.36,5.08,0.8,2138.89,2395.55],[8.0,2818.76,30.35,5.28,0.6,1699.16,1903.06],[8.5,2945.17,30.34,5.47,0.41,1216.29,1362.24],[9.0,3064.29,30.32,5.65,0.22,689.76,772.53],[9.4,3159.59,30.3,5.8,0.07,689.76,772.53],[9.5,3201.05,30.29,5.86,0.0,689.76,689.76]]}},"permissible_grain_moment_pts":[[3.0,3586.0,2019.0,9595.0],[4.0,4812.0,5975.0,7250.0],[5.0,4199.0,3997.0,4905.0],[6.0,3586.0,2019.0,2560.0],[7.0,2644.0,0.0,977.0],[7.5,1898.0,0.0,672.0],[8.0,1636.0,0.0,556.0]]};
+    const STORAGE_KEY = "navload_pro_fayzek_mobile_v2";
+
+    let activePage = "survey";
+    let activeSurveyLeg = "init";
+    let activeTankGroup = "swb";
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function defaultState() {
+      return {
+        survey: {
+          init: { sg: 1.025, fp: 1.85, fs: 1.85, mp: 3.20, ms: 3.20, ap: 4.56, as: 4.56, adj: 0.0 },
+          inter: { enabled: true, sg: 1.025, fp: 4.65, fs: 4.65, mp: 5.40, ms: 5.40, ap: 6.15, as: 6.15, adj: 0.0 },
+          final: { sg: 1.025, fp: 7.45, fs: 7.45, mp: 7.60, ms: 7.60, ap: 7.75, as: 7.75, adj: 0.0 },
+          manifest: 7700,
+          note: "Eregli -> EU"
+        },
+        loading: {
+          mode: "Grain Loading",
+          sg: 1.025,
+          constant: 66.0,
+          holds: deepClone(VESSEL.cargo_rows).map((h, i) => ({
+            ...h,
+            grain_sf: 1.430,
+            grain_securing: i === 1 ? "Strapped (Secured)" : "Auto (Trimmed if >=95%)"
+          }))
+        },
+        tanks: {
+          loading: {
+            swb: deepClone(VESSEL.ballast_rows),
+            cons: deepClone(VESSEL.consumable_rows)
+          },
+          init: {
+            swb: deepClone(VESSEL.ballast_rows),
+            cons: deepClone(VESSEL.consumable_rows)
+          },
+          inter: {
+            swb: deepClone(VESSEL.ballast_rows).map(t => ({ ...t, fill: Math.round((t.fill || 0) * 0.5) })),
+            cons: deepClone(VESSEL.consumable_rows)
+          },
+          final: {
+            swb: deepClone(VESSEL.ballast_rows).map(t => ({ ...t, fill: 0, vol_in: 0 })),
+            cons: deepClone(VESSEL.consumable_rows)
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.survey && parsed.loading && parsed.tanks) {
+            if (!parsed.survey.inter) {
+              parsed.survey.inter = defaultState().survey.inter;
+            }
+            if (!parsed.tanks.inter) {
+              parsed.tanks.inter = defaultState().tanks.inter;
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        state.survey.manifest = parseFloat(document.getElementById("manifest_wt").value) || 0;
+        state.survey.note = document.getElementById("voyage_note").value || "";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function interp1d(pts, x) {
+      if (!pts || !pts.length) return 0;
+      if (x <= pts[0][0]) return pts[0][1];
+      if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        if (x >= x0 && x <= x1) {
+          const t = x1 === x0 ? 0 : (x - x0) / (x1 - x0);
+          return y0 + t * (y1 - y0);
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+
+    function getHydroAtDraft(draft) {
+      const ht = VESSEL.hydrostatic_table;
+      const d = Math.max(ht[0].draft, Math.min(ht[ht.length - 1].draft, draft));
+      for (let i = 0; i < ht.length - 1; i++) {
+        const r0 = ht[i], r1 = ht[i + 1];
+        if (d >= r0.draft && d <= r1.draft) {
+          const t = r1.draft === r0.draft ? 0 : (d - r0.draft) / (r1.draft - r0.draft);
+          const out = {};
+          for (const k of Object.keys(r0)) {
+            out[k] = r0[k] + t * (r1[k] - r0[k]);
+          }
+          return out;
+        }
+      }
+      return { ...ht[ht.length - 1] };
+    }
+
+    function computeTankMetrics(t) {
+      const cap = Math.max(0.001, Number(t.vol) || 0.001);
+      const sg = Number(t.sg) || 1.0;
+      let fillPct = Math.max(0, Math.min(100, Number(t.fill) || 0));
+      let volIn = (fillPct / 100.0) * cap;
+      let lcg = Number(t.lcg) || 0;
+      let tcg = Number(t.tcg) || 0;
+      let vcgAct = Number(t.vcg_100) || 0;
+
+      if (t.sounding_table && t.sounding_table.length > 0 && volIn > 0) {
+        const tbl = t.sounding_table;
+        for (let i = 0; i < tbl.length - 1; i++) {
+          const a = tbl[i], b = tbl[i + 1];
+          if (volIn >= a[1] && volIn <= b[1]) {
+            const f = b[1] === a[1] ? 0 : (volIn - a[1]) / (b[1] - a[1]);
+            lcg = a[2] + f * (b[2] - a[2]);
+            tcg = a[3] + f * (b[3] - a[3]);
+            vcgAct = a[4] + f * (b[4] - a[4]);
+            break;
+          }
+        }
+      } else if (!t.vcg_fixed) {
+        const v0 = Number(t.vcg_base) || 0;
+        const v1 = Number(t.vcg_100) || v0;
+        vcgAct = v0 + (fillPct / 100.0) * (v1 - v0);
+      }
+
+      const wt = volIn * sg;
+      const slack = fillPct > 0.5 && fillPct < 99.5;
+      const fsm = slack ? (Number(t.it) || 0) * sg : 0;
+      return { volIn, fillPct, wt, sg, lcg, tcg, vcgAct, fsm };
+    }
+
+    function summarizeTanks(swbList, consList) {
+      const cats = { SWB: 0, HFO: 0, DO: 0, LO: 0, FW: 0, OTH: 0 };
+      let totalWt = 0, ml = 0, mv = 0, fsm = 0;
+
+      for (const r of swbList) {
+        const m = computeTankMetrics(r);
+        cats.SWB += m.wt;
+        totalWt += m.wt;
+        ml += m.wt * m.lcg;
+        mv += m.wt * m.vcgAct;
+        fsm += m.fsm;
+      }
+      for (const r of consList) {
+        const m = computeTankMetrics(r);
+        const nm = (r.name || "").toUpperCase();
+        let c = "OTH";
+        if (nm.includes("[HFO]")) c = "HFO";
+        else if (nm.includes("[DO]")) c = "DO";
+        else if (nm.includes("[LO]")) c = "LO";
+        else if (nm.includes("[FW]")) c = "FW";
+        cats[c] += m.wt;
+        totalWt += m.wt;
+        ml += m.wt * m.lcg;
+        mv += m.wt * m.vcgAct;
+        fsm += m.fsm;
+      }
+      return { cats, totalWt, ml, mv, fsm };
+    }
+
+    function renderCatPills(elId, cats) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = ["SWB", "HFO", "DO", "LO", "FW", "OTH"].map(k =>
+        `<div class="pill">${k}: <span>${cats[k].toFixed(1)} t</span></div>`
+      ).join("");
+    }
+
+    function computeDraftSurveyLeg(legObj, tankSet) {
+      const dmf = 0.5 * (legObj.fp + legObj.fs);
+      const dmm = 0.5 * (legObj.mp + legObj.ms);
+      const dma = 0.5 * (legObj.ap + legObj.as);
+      const trimMarks = dma - dmf;
+      const lbd = VESSEL.dm_lbd_m || 109.5;
+      const lbp = VESSEL.ship_lbp_m || 109.95;
+
+      const df = dmf + (trimMarks / lbd) * (VESSEL.dm_xf_m || -0.45);
+      const dm = dmm + (trimMarks / lbd) * (VESSEL.dm_xmid_m || 0.0);
+      const da = dma + (trimMarks / lbd) * (VESSEL.dm_xa_m || 0.0);
+
+      const trim = da - df;
+      const mean13 = 0.5 * (df + da);
+      const mmm = (df + 6.0 * dm + da) / 8.0;
+      const hogSagCm = (dm - mean13) * 100.0;
+
+      const hMid = getHydroAtDraft(mmm);
+      const hPlus = getHydroAtDraft(mmm + 0.50);
+      const hMinus = getHydroAtDraft(mmm - 0.50);
+      const mtcDiff = hPlus.mtc - hMinus.mtc;
+
+      const trimCm = trim * 100.0;
+      const tc1 = (trimCm * hMid.tpc * (0.5 * lbp - hMid.lcf)) / lbp;
+      const tc2 = (mtcDiff * (trim * trim) * 50.0) / lbp;
+
+      const dispCorr1025 = hMid.displt + tc1 + tc2;
+      const sg = Math.max(0.99, Math.min(1.035, Number(legObj.sg) || 1.025));
+      const dispObs = dispCorr1025 * (sg / 1.025);
+      const dwtObs = dispObs - VESSEL.lightship_wt;
+
+      const tSum = summarizeTanks(tankSet.swb, tankSet.cons);
+      const dedWt = tSum.totalWt + (Number(legObj.adj) || 0);
+
+      const propImmM = da - VESSEL.prop_y1_m;
+      const propPct = (propImmM / VESSEL.prop_diam_m) * 100.0;
+
+      return {
+        df, dm, da, trim, mmm, hogSagCm,
+        dispHydro: hMid.displt,
+        tpc: hMid.tpc,
+        lcf: hMid.lcf,
+        mtc: hMid.mtc,
+        tc1, tc2, dispObs, dwtObs,
+        dedWt, cats: tSum.cats,
+        propImmM, propPct, sg
+      };
+    }
+
+    function computeGrainHold(h) {
+      const key = (h.name || "").toUpperCase().replace("HOLD NO.", "HOLD NO. ").replace(/\s+/g, " ").trim();
+      const cal = VESSEL.grain_hold_calibrations[key];
+      const cap = cal ? cal.max_vol : h.vol;
+      const sf = Math.max(0.1, Number(h.grain_sf) || 1.43);
+      const wt = Math.max(0, Number(h.wt) || 0);
+      const volIn = wt * sf;
+      const fillPct = (volIn / Math.max(1, cap)) * 100.0;
+      const sec = h.grain_securing || "Auto (Trimmed if >=95%)";
+      const isSecured = sec === "Strapped (Secured)" || sec === "Bagged (Secured)";
+      const isTrimmedFull = (sec === "Auto (Trimmed if >=95%)" && fillPct >= 95.0 && cal);
+
+      let vcg = h.vcg_100, lcg = h.lcg, rawMomM4 = 0;
+      if (cal && volIn > 0) {
+        const pts = cal.pts;
+        if (volIn <= pts[0][1]) {
+          const r = volIn / pts[0][1];
+          lcg = pts[0][2];
+          vcg = pts[0][3];
+          rawMomM4 = pts[0][6] * r;
+        } else if (volIn >= pts[pts.length - 1][1]) {
+          const last = pts[pts.length - 1];
+          lcg = last[2];
+          vcg = last[3];
+          rawMomM4 = isTrimmedFull ? cal.trimmed_mom_m4 : last[6];
+        } else {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i], b = pts[i + 1];
+            if (volIn >= a[1] && volIn <= b[1]) {
+              const f = b[1] === a[1] ? 0 : (volIn - a[1]) / (b[1] - a[1]);
+              lcg = a[2] + f * (b[2] - a[2]);
+              vcg = a[3] + f * (b[3] - a[3]);
+              rawMomM4 = isTrimmedFull ? cal.trimmed_mom_m4 : (a[6] + f * (b[6] - a[6]));
+              break;
+            }
+          }
+        }
+      }
+      const momM4 = isSecured ? 0.0 : rawMomM4;
+      const shiftMomTm = momM4 / sf;
+      return { volIn, fillPct, wt, lcg, vcg, momM4, shiftMomTm, sec };
+    }
+
+    function solveLoadingEquilibrium(disp, lcg, sg) {
+      const lbp = VESSEL.ship_lbp_m || 109.95;
+      let d = 5.0;
+      for (let i = 0; i < 20; i++) {
+        const h = getHydroAtDraft(d);
+        const targetDisp1025 = disp * (1.025 / sg);
+        d += (targetDisp1025 - h.displt) / Math.max(5.0, h.tpc * 100.0);
+        d = Math.max(2.0, Math.min(8.5, d));
+      }
+      const h = getHydroAtDraft(d);
+      const trimM = (disp * (h.lcb - lcg)) / Math.max(10.0, h.mtc * 100.0);
+      const df = d - trimM * (h.lcf / lbp);
+      const da = df + trimM;
+      return { meanDraft: d, trimM, df, da, h };
+    }
+
+    function setSurveyLeg(leg, btn) {
+      activeSurveyLeg = leg;
+      document.querySelectorAll("#page-survey .seg-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const isSum = leg === "summary";
+      document.getElementById("survey-leg-form").style.display = isSum ? "none" : "block";
+      document.getElementById("survey-summary-box").style.display = isSum ? "block" : "none";
+      if (!isSum) {
+        const obj = state.survey[leg];
+        const titles = {
+          init: "1. Initial Survey — Draft Marks & Water SG",
+          inter: "2. Intermediate Survey — Progress Check",
+          final: "3. Final Survey — Draft Marks & Water SG"
+        };
+        document.getElementById("legTitle").textContent = titles[leg];
+        const interWrap = document.getElementById("interEnableWrap");
+        interWrap.style.display = leg === "inter" ? "flex" : "none";
+        document.getElementById("inter_enabled").checked = !!state.survey.inter.enabled;
+
+        document.getElementById("sv_sg").value = obj.sg;
+        document.getElementById("sv_adj").value = obj.adj;
+        document.getElementById("sv_fp").value = obj.fp;
+        document.getElementById("sv_fs").value = obj.fs;
+        document.getElementById("sv_mp").value = obj.mp;
+        document.getElementById("sv_ms").value = obj.ms;
+        document.getElementById("sv_ap").value = obj.ap;
+        document.getElementById("sv_as").value = obj.as;
+      }
+      recalcAll();
+    }
+
+    function onInterToggle() {
+      state.survey.inter.enabled = document.getElementById("inter_enabled").checked;
+      recalcAll();
+      saveState();
+    }
+
+    function onSurveyInput() {
+      if (activeSurveyLeg === "summary") return;
+      const obj = state.survey[activeSurveyLeg];
+      obj.sg = parseFloat(document.getElementById("sv_sg").value) || 1.025;
+      obj.adj = parseFloat(document.getElementById("sv_adj").value) || 0;
+      obj.fp = parseFloat(document.getElementById("sv_fp").value) || 0;
+      obj.fs = parseFloat(document.getElementById("sv_fs").value) || 0;
+      obj.mp = parseFloat(document.getElementById("sv_mp").value) || 0;
+      obj.ms = parseFloat(document.getElementById("sv_ms").value) || 0;
+      obj.ap = parseFloat(document.getElementById("sv_ap").value) || 0;
+      obj.as = parseFloat(document.getElementById("sv_as").value) || 0;
+      recalcAll();
+      saveState();
+    }
+
+    function setTankGroup(grp) {
+      activeTankGroup = grp;
+      document.getElementById("btnCatSwb").classList.toggle("active", grp === "swb");
+      document.getElementById("btnCatCons").classList.toggle("active", grp === "cons");
+      renderTanksList();
+    }
+
+    function renderTanksList() {
+      const legKey = document.getElementById("tanksLegSelect").value;
+      const labels = {
+        loading: "Loading Condition",
+        init: "1. Initial Survey",
+        inter: "2. Intermediate Survey",
+        final: "3. Final Survey"
+      };
+      document.getElementById("tanksContextLabel").textContent = labels[legKey];
+      const tSet = state.tanks[legKey];
+      const sum = summarizeTanks(tSet.swb, tSet.cons);
+      renderCatPills("tanksPageCats", sum.cats);
+
+      const list = tSet[activeTankGroup];
+      const container = document.getElementById("tanksListContainer");
+      container.innerHTML = list.map((t, idx) => {
+        const m = computeTankMetrics(t);
+        return `
+          <div class="tank-item">
+            <div class="tank-head">
+              <div class="tank-name">${t.name}</div>
+              <div class="tank-meta">${m.wt.toFixed(2)} t · ${m.volIn.toFixed(1)} / ${t.vol.toFixed(1)} m³</div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>Fill %</label>
+                <input type="number" step="1" min="0" max="100" value="${t.fill}"
+                  onchange="updateTankField('${legKey}','${activeTankGroup}',${idx},'fill',this.value)" />
+              </div>
+              <div>
+                <label>Vol (m³)</label>
+                <input type="number" step="0.1" min="0" max="${t.vol}" value="${m.volIn.toFixed(2)}"
+                  onchange="updateTankVol('${legKey}','${activeTankGroup}',${idx},this.value)" />
+              </div>
+              <div>
+                <label>SG</label>
+                <input type="number" step="0.005" min="0.5" max="1.5" value="${t.sg}"
+                  onchange="updateTankField('${legKey}','${activeTankGroup}',${idx},'sg',this.value)" />
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function updateTankField(legKey, grp, idx, field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      const t = state.tanks[legKey][grp][idx];
+      t[field] = field === "fill" ? Math.max(0, Math.min(100, num)) : num;
+      renderTanksList();
+      recalcAll();
+      saveState();
+    }
+
+    function updateTankVol(legKey, grp, idx, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      const t = state.tanks[legKey][grp][idx];
+      t.fill = Math.max(0, Math.min(100, (num / Math.max(0.001, t.vol)) * 100.0));
+      renderTanksList();
+      recalcAll();
+      saveState();
+    }
+
+    function renderHolds() {
+      const isGrain = state.loading.mode === "Grain Loading";
+      const container = document.getElementById("holdsContainer");
+      container.innerHTML = state.loading.holds.map((h, idx) => {
+        const gm = computeGrainHold(h);
+        const fillPct = isGrain ? gm.fillPct : ((h.wt / Math.max(0.1, h.sg)) / h.vol) * 100.0;
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>${h.name} (Cap ${h.vol.toFixed(0)} m³)</span>
+              <span>Fill ${fillPct.toFixed(1)}%</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>Cargo Weight (t)</label>
+                <input type="number" step="10" min="0" value="${h.wt}"
+                  onchange="updateHoldField(${idx},'wt',this.value)" />
+              </div>
+              <div>
+                <label>${isGrain ? "Stowage Factor (m³/t)" : "Cargo SG (t/m³)"}</label>
+                <input type="number" step="0.01" min="0.1" value="${isGrain ? h.grain_sf : h.sg}"
+                  onchange="updateHoldField(${idx},'${isGrain ? "grain_sf" : "sg"}',this.value)" />
+              </div>
+            </div>
+            ${isGrain ? `
+              <div class="grid-2" style="margin-top:8px">
+                <div>
+                  <label>Grain Securing</label>
+                  <select onchange="updateHoldField(${idx},'grain_securing',this.value)">
+                    <option value="Auto (Trimmed if >=95%)" ${gm.sec === "Auto (Trimmed if >=95%)" ? "selected" : ""}>Auto (Trimmed ≥95%)</option>
+                    <option value="Slack / Untrimmed" ${gm.sec === "Slack / Untrimmed" ? "selected" : ""}>Slack / Untrimmed</option>
+                    <option value="Strapped (Secured)" ${gm.sec === "Strapped (Secured)" ? "selected" : ""}>Strapped (Secured = 0)</option>
+                    <option value="Bagged (Secured)" ${gm.sec === "Bagged (Secured)" ? "selected" : ""}>Bagged (Secured = 0)</option>
+                  </select>
+                </div>
+                <div class="kpi" style="padding:7px 9px">
+                  <div class="k-lbl">Shift.Mom (t·m)</div>
+                  <div class="k-val" style="font-size:14px">${gm.shiftMomTm.toFixed(1)}</div>
+                </div>
+              </div>
+            ` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function updateHoldField(idx, field, val) {
+      const h = state.loading.holds[idx];
+      if (field === "grain_securing") {
+        h[field] = val;
+      } else {
+        const num = parseFloat(val);
+        if (!isNaN(num)) h[field] = Math.max(0, num);
+      }
+      renderHolds();
+      recalcAll();
+      saveState();
+    }
+
+    function onLoadingInput() {
+      state.loading.mode = document.getElementById("cargo_mode").value;
+      state.loading.sg = parseFloat(document.getElementById("load_sg").value) || 1.025;
+      state.loading.constant = parseFloat(document.getElementById("load_const").value) || 0;
+      renderHolds();
+      recalcAll();
+      saveState();
+    }
+
+    function getAllCalculations() {
+      const initRes = computeDraftSurveyLeg(state.survey.init, state.tanks.init);
+      const interRes = computeDraftSurveyLeg(state.survey.inter, state.tanks.inter);
+      const finRes = computeDraftSurveyLeg(state.survey.final, state.tanks.final);
+
+      const detConst = initRes.dwtObs - initRes.dedWt;
+      const interCargo = interRes.dwtObs - interRes.dedWt - detConst;
+      const finalCargo = finRes.dwtObs - finRes.dedWt - detConst;
+      const manifest = parseFloat(document.getElementById("manifest_wt").value) || 0;
+      const diff = finalCargo - manifest;
+      const diffPct = manifest > 0 ? (diff / manifest) * 100.0 : 0;
+      const interPct = manifest > 0 ? (interCargo / manifest) * 100.0 : 0;
+
+      const isGrain = state.loading.mode === "Grain Loading";
+      let cargoWt = 0, cargoMl = 0, cargoMv = 0, totalShiftMom = 0;
+      const holdsCalc = state.loading.holds.map(h => {
+        const wt = Math.max(0, Number(h.wt) || 0);
+        if (isGrain) {
+          const gm = computeGrainHold(h);
+          cargoWt += wt;
+          cargoMl += wt * gm.lcg;
+          cargoMv += wt * gm.vcg;
+          totalShiftMom += gm.shiftMomTm;
+          return { name: h.name, wt, fillPct: gm.fillPct, lcg: gm.lcg, vcg: gm.vcg, shiftMomTm: gm.shiftMomTm, sec: gm.sec };
+        } else {
+          const fillPct = ((wt / Math.max(0.1, h.sg)) / h.vol) * 100.0;
+          cargoWt += wt;
+          cargoMl += wt * h.lcg;
+          cargoMv += wt * h.vcg_100;
+          return { name: h.name, wt, fillPct, lcg: h.lcg, vcg: h.vcg_100, shiftMomTm: 0, sec: "General" };
+        }
+      });
+
+      const tLoad = summarizeTanks(state.tanks.loading.swb, state.tanks.loading.cons);
+      const constWt = Number(state.loading.constant) || 0;
+      const dwt = cargoWt + tLoad.totalWt + constWt;
+      const disp = VESSEL.lightship_wt + dwt;
+      const totalMl = VESSEL.lightship_wt * VESSEL.lightship_lcg + cargoMl + tLoad.ml + constWt * 55.0;
+      const totalMv = VESSEL.lightship_wt * VESSEL.lightship_vcg + cargoMv + tLoad.mv + constWt * 5.5;
+      const lcg = totalMl / Math.max(1, disp);
+      const kg = totalMv / Math.max(1, disp);
+      const fsc = tLoad.fsm / Math.max(1, disp);
+      const eq = solveLoadingEquilibrium(disp, lcg, state.loading.sg);
+      const gmFluid = eq.h.kmt - kg - fsc;
+      const allowMom = isGrain ? interp1d(VESSEL.permissible_grain_moment_pts, eq.meanDraft) : 0;
+      const heelDeg = isGrain ? (totalShiftMom / Math.max(1, disp * Math.max(0.15, gmFluid))) * 57.2958 : 0;
+
+      return {
+        initRes, interRes, finRes,
+        detConst, interCargo, interPct, finalCargo, manifest, diff, diffPct,
+        isGrain, holdsCalc, cargoWt, tLoad, constWt, dwt, disp, lcg, kg, fsc, eq, gmFluid, totalShiftMom, allowMom, heelDeg
+      };
+    }
+
+    function recalcAll() {
+      const c = getAllCalculations();
+
+      if (activeSurveyLeg === "init" || activeSurveyLeg === "inter" || activeSurveyLeg === "final") {
+        const r = activeSurveyLeg === "init" ? c.initRes : (activeSurveyLeg === "inter" ? c.interRes : c.finRes);
+        document.getElementById("out_df").textContent = r.df.toFixed(3);
+        document.getElementById("out_dm").textContent = r.dm.toFixed(3);
+        document.getElementById("out_da").textContent = r.da.toFixed(3);
+        document.getElementById("out_mmm").textContent = r.mmm.toFixed(3) + " m";
+        document.getElementById("out_hogsag").textContent = `Hog/Sag: ${r.hogSagCm >= 0 ? "+" : ""}${r.hogSagCm.toFixed(2)} cm`;
+        document.getElementById("out_trim").textContent = `${r.trim >= 0 ? "+" : ""}${r.trim.toFixed(3)} m`;
+        document.getElementById("out_lcf_tpc").textContent = `LCF ${r.lcf.toFixed(2)}m · TPC ${r.tpc.toFixed(2)}`;
+        document.getElementById("out_disp_hydro").textContent = `${r.dispHydro.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t`;
+        document.getElementById("out_mtc").textContent = `MTC: ${r.mtc.toFixed(2)} t·m/cm`;
+        document.getElementById("out_tc12").textContent = `${r.tc1 >= 0 ? "+" : ""}${r.tc1.toFixed(2)} / ${r.tc2 >= 0 ? "+" : ""}${r.tc2.toFixed(2)} t`;
+        document.getElementById("out_disp_obs").textContent = `${r.dispObs.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t`;
+        document.getElementById("out_dwt_obs").textContent = `Obs DWT: ${r.dwtObs.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t`;
+        document.getElementById("out_prop").textContent = `${r.propImmM.toFixed(3)} m (${r.propPct.toFixed(1)}%)`;
+        const propCard = document.getElementById("kpi_prop");
+        propCard.className = "kpi " + (r.propPct >= 105 ? "pass" : "warn");
+        document.getElementById("out_ded_total").textContent = `${r.dedWt.toFixed(2)} t`;
+        renderCatPills("out_survey_cats", r.cats);
+
+        if (activeSurveyLeg === "init") {
+          document.getElementById("out_leg_result_lbl").textContent = "Determined Ship Constant (Init)";
+          document.getElementById("out_leg_result_val").textContent = `${c.detConst >= 0 ? "+" : ""}${c.detConst.toFixed(2)} t`;
+          document.getElementById("out_leg_result_sub").textContent = `Obs DWT (${c.initRes.dwtObs.toFixed(2)} t) − Dedicated (${c.initRes.dedWt.toFixed(2)} t)`;
+        } else if (activeSurveyLeg === "inter") {
+          document.getElementById("out_leg_result_lbl").textContent = "Cargo Loaded to Date (Intermediate)";
+          document.getElementById("out_leg_result_val").textContent = `${c.interCargo.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t (${c.interPct.toFixed(1)}%)`;
+          document.getElementById("out_leg_result_sub").textContent = `Remaining to Manifest (${c.manifest.toFixed(0)} t): ${(c.manifest - c.interCargo).toFixed(2)} t`;
+        } else {
+          document.getElementById("out_leg_result_lbl").textContent = "Total Cargo on Board (Final)";
+          document.getElementById("out_leg_result_val").textContent = `${c.finalCargo.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t`;
+          document.getElementById("out_leg_result_sub").textContent = `Obs DWT (${c.finRes.dwtObs.toFixed(2)} t) − Ded (${c.finRes.dedWt.toFixed(2)} t) − Const (${c.detConst >= 0 ? "+" : ""}${c.detConst.toFixed(2)} t)`;
+        }
+      }
+
+      // Populate multi-stage summary table
+      const rowsHtml = [
+        `<tr>
+          <td>1. Initial</td>
+          <td>${c.initRes.mmm.toFixed(3)}</td>
+          <td>${c.initRes.trim >= 0 ? "+" : ""}${c.initRes.trim.toFixed(3)}</td>
+          <td>${c.initRes.dispObs.toFixed(2)}</td>
+          <td>${c.initRes.dedWt.toFixed(2)}</td>
+          <td><b>Const ${c.detConst >= 0 ? "+" : ""}${c.detConst.toFixed(2)} t</b></td>
+        </tr>`
+      ];
+      if (state.survey.inter.enabled) {
+        rowsHtml.push(`<tr>
+          <td>2. Intermed.</td>
+          <td>${c.interRes.mmm.toFixed(3)}</td>
+          <td>${c.interRes.trim >= 0 ? "+" : ""}${c.interRes.trim.toFixed(3)}</td>
+          <td>${c.interRes.dispObs.toFixed(2)}</td>
+          <td>${c.interRes.dedWt.toFixed(2)}</td>
+          <td><b>${c.interCargo.toFixed(2)} t (${c.interPct.toFixed(1)}%)</b></td>
+        </tr>`);
+      }
+      rowsHtml.push(`<tr>
+        <td>3. Final</td>
+        <td>${c.finRes.mmm.toFixed(3)}</td>
+        <td>${c.finRes.trim >= 0 ? "+" : ""}${c.finRes.trim.toFixed(3)}</td>
+        <td>${c.finRes.dispObs.toFixed(2)}</td>
+        <td>${c.finRes.dedWt.toFixed(2)}</td>
+        <td><b>Cargo ${c.finalCargo.toFixed(2)} t</b></td>
+      </tr>`);
+      document.getElementById("summaryStagesBody").innerHTML = rowsHtml.join("");
+
+      document.getElementById("sum_const").textContent = `${c.detConst >= 0 ? "+" : ""}${c.detConst.toFixed(2)} t`;
+      document.getElementById("sum_inter_info").textContent = state.survey.inter.enabled
+        ? `Interm. Cargo: ${c.interCargo.toFixed(2)} t (${c.interPct.toFixed(1)}%)`
+        : "Intermediate: Inactive";
+      document.getElementById("sum_cargo").textContent = `${c.finalCargo.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} t`;
+      document.getElementById("sum_diff").textContent = `vs Manifest: ${c.diff >= 0 ? "+" : ""}${c.diff.toFixed(2)} t (${c.diffPct >= 0 ? "+" : ""}${c.diffPct.toFixed(2)}%)`;
+
+      // Loading mode KPIs
+      document.getElementById("ld_disp").textContent = `${c.disp.toLocaleString("en-US", {minimumFractionDigits:1, maximumFractionDigits:1})} t`;
+      document.getElementById("ld_dwt").textContent = `DWT: ${c.dwt.toFixed(1)} t (Cargo ${c.cargoWt.toFixed(1)} t)`;
+      document.getElementById("ld_drafts").textContent = `${c.eq.df.toFixed(2)} / ${c.eq.da.toFixed(2)} m`;
+      document.getElementById("ld_trim").textContent = `Mean ${c.eq.meanDraft.toFixed(2)}m · Trim ${c.eq.trimM >= 0 ? "+" : ""}${c.eq.trimM.toFixed(2)}m`;
+      document.getElementById("ld_gm").textContent = `${c.gmFluid.toFixed(3)} m`;
+      document.getElementById("ld_kg_kmt").textContent = `KG ${c.kg.toFixed(2)} · KMT ${c.eq.h.kmt.toFixed(2)} · FSC ${c.fsc.toFixed(2)}`;
+      document.getElementById("kpi_gm").className = "kpi " + (c.gmFluid >= (c.isGrain ? 0.30 : 0.15) ? "pass" : "fail");
+
+      if (c.isGrain) {
+        document.getElementById("ld_grain").textContent = `${c.heelDeg.toFixed(1)}° / ${c.totalShiftMom.toFixed(0)} t·m`;
+        document.getElementById("ld_grain_allow").textContent = `Allow Mom @Draft: ${c.allowMom.toFixed(0)} t·m`;
+        document.getElementById("kpi_grain").className = "kpi " + (c.heelDeg <= 12.0 && c.totalShiftMom <= c.allowMom ? "pass" : "fail");
+      } else {
+        document.getElementById("ld_grain").textContent = "Inactive";
+        document.getElementById("ld_grain_allow").textContent = "General Cargo Mode";
+        document.getElementById("kpi_grain").className = "kpi";
+      }
+      renderCatPills("ld_cats", c.tLoad.cats);
+    }
+
+    function exportDirectPDF(scope) {
+      const c = getAllCalculations();
+      const nowStr = new Date().toLocaleString("en-GB", { hour12: false });
+      const note = document.getElementById("voyage_note").value || "M/V FAYZE-K Voyage";
+
+      const surveySection = `
+        <div class="p-sec">
+          <div class="p-sec-h">1. Draft Survey Report (1st & 2nd Trim Corrected · Actual Hydrostatic Table)</div>
+          <table class="p-tbl">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>1. Initial Survey</th>
+                ${state.survey.inter.enabled ? "<th>2. Intermediate</th>" : ""}
+                <th>3. Final Survey</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Water SG (t/m³)</td><td>${c.initRes.sg.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.sg.toFixed(3)}</td>` : ""}<td>${c.finRes.sg.toFixed(3)}</td></tr>
+              <tr><td>Fwd Perp Draft (m)</td><td>${c.initRes.df.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.df.toFixed(3)}</td>` : ""}<td>${c.finRes.df.toFixed(3)}</td></tr>
+              <tr><td>Midships Draft (m)</td><td>${c.initRes.dm.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.dm.toFixed(3)}</td>` : ""}<td>${c.finRes.dm.toFixed(3)}</td></tr>
+              <tr><td>Aft Perp Draft (m)</td><td>${c.initRes.da.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.da.toFixed(3)}</td>` : ""}<td>${c.finRes.da.toFixed(3)}</td></tr>
+              <tr><td>Mean of Means (m)</td><td>${c.initRes.mmm.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.mmm.toFixed(3)}</td>` : ""}<td>${c.finRes.mmm.toFixed(3)}</td></tr>
+              <tr><td>True Trim Aft-Fwd (m)</td><td>${c.initRes.trim >= 0 ? "+" : ""}${c.initRes.trim.toFixed(3)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.trim >= 0 ? "+" : ""}${c.interRes.trim.toFixed(3)}</td>` : ""}<td>${c.finRes.trim >= 0 ? "+" : ""}${c.finRes.trim.toFixed(3)}</td></tr>
+              <tr><td>Hog (+) / Sag (-) (cm)</td><td>${c.initRes.hogSagCm.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.hogSagCm.toFixed(2)}</td>` : ""}<td>${c.finRes.hogSagCm.toFixed(2)}</td></tr>
+              <tr><td>Hydrostatic Disp @1.025 (t)</td><td>${c.initRes.dispHydro.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.dispHydro.toFixed(2)}</td>` : ""}<td>${c.finRes.dispHydro.toFixed(2)}</td></tr>
+              <tr><td>1st Trim Correction (t)</td><td>${c.initRes.tc1 >= 0 ? "+" : ""}${c.initRes.tc1.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.tc1 >= 0 ? "+" : ""}${c.interRes.tc1.toFixed(2)}</td>` : ""}<td>${c.finRes.tc1 >= 0 ? "+" : ""}${c.finRes.tc1.toFixed(2)}</td></tr>
+              <tr><td>2nd Trim Correction (t)</td><td>${c.initRes.tc2 >= 0 ? "+" : ""}${c.initRes.tc2.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.tc2 >= 0 ? "+" : ""}${c.interRes.tc2.toFixed(2)}</td>` : ""}<td>${c.finRes.tc2 >= 0 ? "+" : ""}${c.finRes.tc2.toFixed(2)}</td></tr>
+              <tr><td><b>Observed Disp @SG (t)</b></td><td><b>${c.initRes.dispObs.toFixed(2)}</b></td>${state.survey.inter.enabled ? `<td><b>${c.interRes.dispObs.toFixed(2)}</b></td>` : ""}<td><b>${c.finRes.dispObs.toFixed(2)}</b></td></tr>
+              <tr><td>Observed DWT (t)</td><td>${c.initRes.dwtObs.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.dwtObs.toFixed(2)}</td>` : ""}<td>${c.finRes.dwtObs.toFixed(2)}</td></tr>
+              <tr><td>Dedicated Weights Total (t)</td><td>${c.initRes.dedWt.toFixed(2)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.dedWt.toFixed(2)}</td>` : ""}<td>${c.finRes.dedWt.toFixed(2)}</td></tr>
+              <tr><td>Tanks: SWB / HFO / DO (t)</td><td>${c.initRes.cats.SWB.toFixed(1)} / ${c.initRes.cats.HFO.toFixed(1)} / ${c.initRes.cats.DO.toFixed(1)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.cats.SWB.toFixed(1)} / ${c.interRes.cats.HFO.toFixed(1)} / ${c.interRes.cats.DO.toFixed(1)}</td>` : ""}<td>${c.finRes.cats.SWB.toFixed(1)} / ${c.finRes.cats.HFO.toFixed(1)} / ${c.finRes.cats.DO.toFixed(1)}</td></tr>
+              <tr><td>Tanks: LO / FW / OTH (t)</td><td>${c.initRes.cats.LO.toFixed(1)} / ${c.initRes.cats.FW.toFixed(1)} / ${c.initRes.cats.OTH.toFixed(1)}</td>${state.survey.inter.enabled ? `<td>${c.interRes.cats.LO.toFixed(1)} / ${c.interRes.cats.FW.toFixed(1)} / ${c.interRes.cats.OTH.toFixed(1)}</td>` : ""}<td>${c.finRes.cats.LO.toFixed(1)} / ${c.finRes.cats.FW.toFixed(1)} / ${c.finRes.cats.OTH.toFixed(1)}</td></tr>
+              <tr><td>Propeller Immersion (%)</td><td>${c.initRes.propPct.toFixed(1)}%</td>${state.survey.inter.enabled ? `<td>${c.interRes.propPct.toFixed(1)}%</td>` : ""}<td>${c.finRes.propPct.toFixed(1)}%</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:6px;font-size:10.5px">
+            <b>Determined Ship Constant:</b> ${c.detConst >= 0 ? "+" : ""}${c.detConst.toFixed(2)} t &nbsp;|&nbsp;
+            ${state.survey.inter.enabled ? `<b>Intermediate Cargo:</b> ${c.interCargo.toFixed(2)} t (${c.interPct.toFixed(1)}%) &nbsp;|&nbsp;` : ""}
+            <b>Final Cargo on Board:</b> ${c.finalCargo.toFixed(2)} t &nbsp;|&nbsp;
+            <b>Manifest:</b> ${c.manifest.toFixed(2)} t (Diff: ${c.diff >= 0 ? "+" : ""}${c.diff.toFixed(2)} t / ${c.diffPct >= 0 ? "+" : ""}${c.diffPct.toFixed(2)}%)
+          </div>
+        </div>`;
+
+      const loadingSection = `
+        <div class="p-sec">
+          <div class="p-sec-h">2. Stability & Cargo Condition (${state.loading.mode})</div>
+          <table class="p-tbl" style="margin-bottom:6px">
+            <thead>
+              <tr><th>Hold</th><th>Fill %</th><th>Weight (t)</th><th>LCG (m)</th><th>VCG (m)</th><th>Securing</th><th>Shift.Mom (t·m)</th></tr>
+            </thead>
+            <tbody>
+              ${c.holdsCalc.map(h => `<tr>
+                <td>${h.name}</td>
+                <td>${h.fillPct.toFixed(1)}%</td>
+                <td>${h.wt.toFixed(2)}</td>
+                <td>${h.lcg.toFixed(2)}</td>
+                <td>${h.vcg.toFixed(2)}</td>
+                <td>${h.sec}</td>
+                <td>${h.shiftMomTm.toFixed(1)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+          <div class="p-grid-2">
+            <table class="p-tbl">
+              <tr><th>Displacement (t)</th><td><b>${c.disp.toFixed(2)}</b></td></tr>
+              <tr><th>Deadweight (t)</th><td>${c.dwt.toFixed(2)}</td></tr>
+              <tr><th>Draft Fwd / Mean / Aft (m)</th><td>${c.eq.df.toFixed(2)} / ${c.eq.meanDraft.toFixed(2)} / ${c.eq.da.toFixed(2)}</td></tr>
+              <tr><th>Equilibrium Trim (m)</th><td>${c.eq.trimM >= 0 ? "+" : ""}${c.eq.trimM.toFixed(2)}</td></tr>
+            </table>
+            <table class="p-tbl">
+              <tr><th>KG / KMT / FSC (m)</th><td>${c.kg.toFixed(2)} / ${c.eq.h.kmt.toFixed(2)} / ${c.fsc.toFixed(2)}</td></tr>
+              <tr><th>GM Fluid Corrected (m)</th><td><b>${c.gmFluid.toFixed(3)}</b></td></tr>
+              <tr><th>Grain Shift / Allow (t·m)</th><td>${c.isGrain ? `${c.totalShiftMom.toFixed(1)} / ${c.allowMom.toFixed(1)}` : "N/A"}</td></tr>
+              <tr><th>Tanks (SWB/HFO/DO/LO/FW/OTH)</th><td>${c.tLoad.cats.SWB.toFixed(0)}/${c.tLoad.cats.HFO.toFixed(0)}/${c.tLoad.cats.DO.toFixed(0)}/${c.tLoad.cats.LO.toFixed(0)}/${c.tLoad.cats.FW.toFixed(0)}/${c.tLoad.cats.OTH.toFixed(0)} t</td></tr>
+            </table>
+          </div>
+        </div>`;
+
+      document.getElementById("printSheet").innerHTML = `
+        <div class="p-hdr">
+          <div>
+            <div class="p-title">NAVLOAD PRO — M/V FAYZE-K</div>
+            <div class="p-sub">Voyage: ${note} · LBP: 109.950 m · LBD: 109.500 m · XF: -0.450 m · Lightship: 2,896.97 t</div>
+          </div>
+          <div class="p-sub">Date: ${nowStr}</div>
+        </div>
+        ${scope === "loading" ? loadingSection : (scope === "survey" ? surveySection : surveySection + loadingSection)}
+        <div class="p-sign">
+          <div>Chief Officer</div>
+          <div>Master</div>
+          <div>Surveyor / Representative</div>
+        </div>`;
+
+      window.print();
+    }
+
+    function applyConstantToLoading() {
+      const c = getAllCalculations();
+      const detConst = +c.detConst.toFixed(2);
+      state.loading.constant = detConst;
+      document.getElementById("load_const").value = detConst;
+      recalcAll();
+      saveState();
+      alert(`Applied Initial Constant (${detConst} t) to Loading Condition.`);
+    }
+
+    function copyReportText() {
+      const c = getAllCalculations();
+      const lines = [
+        `NavLoad Pro — M/V FAYZE-K (${state.survey.note})`,
+        `1. Initial: Mean=${c.initRes.mmm.toFixed(3)}m, Trim=${c.initRes.trim.toFixed(3)}m, ObsDisp=${c.initRes.dispObs.toFixed(2)}t, Ded=${c.initRes.dedWt.toFixed(2)}t -> Constant=${c.detConst.toFixed(2)}t`
+      ];
+      if (state.survey.inter.enabled) {
+        lines.push(`2. Intermed: Mean=${c.interRes.mmm.toFixed(3)}m, Trim=${c.interRes.trim.toFixed(3)}m, ObsDisp=${c.interRes.dispObs.toFixed(2)}t, Ded=${c.interRes.dedWt.toFixed(2)}t -> CargoToDate=${c.interCargo.toFixed(2)}t (${c.interPct.toFixed(1)}%)`);
+      }
+      lines.push(`3. Final: Mean=${c.finRes.mmm.toFixed(3)}m, Trim=${c.finRes.trim.toFixed(3)}m, ObsDisp=${c.finRes.dispObs.toFixed(2)}t, Ded=${c.finRes.dedWt.toFixed(2)}t -> FinalCargo=${c.finalCargo.toFixed(2)}t`);
+      const txt = lines.join("\n");
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      alert("Draft Survey summary copied to clipboard.");
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "NavLoad_Pro_FayzeK_MobileBackup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllDefaults() {
+      if (!confirm("Reset all inputs to default M/V FAYZE-K values?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      initUI();
+    }
+
+    function switchPage(pageId, btn) {
+      activePage = pageId;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + pageId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (pageId === "tanks") renderTanksList();
+      if (pageId === "loading") renderHolds();
+      recalcAll();
+    }
+
+    function initUI() {
+      document.getElementById("manifest_wt").value = state.survey.manifest;
+      document.getElementById("voyage_note").value = state.survey.note;
+      document.getElementById("cargo_mode").value = state.loading.mode;
+      document.getElementById("load_sg").value = state.loading.sg;
+      document.getElementById("load_const").value = state.loading.constant;
+      setSurveyLeg("init", document.querySelector("#page-survey .seg-btn"));
+      renderTanksList();
+      renderHolds();
+      recalcAll();
+    }
+
+    function updateNetBadge() {
+      const b = document.getElementById("netBadge");
+      if (navigator.onLine) {
+        b.textContent = "Online · Cached";
+      } else {
+        b.textContent = "Offline Mode";
+      }
+    }
+
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    updateNetBadge();
+    initUI();
+  </script>
+</body>
+</html>
