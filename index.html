@@ -368,9 +368,9 @@
       }
     }
     /* REPORT STYLES (used by the PDF generator) */
+    #pdfWrap { position: fixed; left: -10000px; top: 0; width: 733px; height: 1px; overflow: hidden; }
     #pdfStage {
-      position: fixed; left: -10000px; top: 0; width: 733px;
-      background: #ffffff; color: #0f172a; font-size: 9.5px; line-height: 1.35;
+      width: 733px; background: #ffffff; color: #0f172a; font-size: 9.5px; line-height: 1.35;
       padding: 0; margin: 0;
     }
     #pdfStage * { box-sizing: border-box; }
@@ -2273,13 +2273,16 @@
       if (pdfBusy) return;
       pdfBusy = true;
       showPdfOverlay(`<div class="pdf-spin"></div><h3>Generating PDF…</h3><p style="margin:0">Please wait a few seconds</p>`);
-      let stage = null;
+      let stage = null, wrap = null;
       try {
         await loadPdfLib();
+        wrap = document.createElement("div");
+        wrap.id = "pdfWrap";
         stage = document.createElement("div");
         stage.id = "pdfStage";
         stage.innerHTML = sheetHtml;
-        document.body.appendChild(stage);
+        wrap.appendChild(stage);
+        document.body.appendChild(wrap);
         await new Promise((r) => setTimeout(r, 60)); // let layout settle
 
         const fileName = pdfFileName(scope);
@@ -2297,10 +2300,10 @@
         } catch (e1) {
           blob = await window.html2pdf().set(makeOpt(1.2)).from(stage).outputPdf("blob"); // low-memory retry
         }
-        stage.remove(); stage = null;
+        wrap.remove(); stage = null;
         showPdfReady(blob, fileName);
       } catch (err) {
-        if (stage) stage.remove();
+        if (wrap) wrap.remove();
         const msg = navigator.onLine
           ? "Could not generate the PDF. Please try again."
           : "The PDF engine is not cached yet. Connect to the internet once, open this page, wait a few seconds, then try again.";
